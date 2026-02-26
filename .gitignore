@@ -2,6 +2,7 @@
 build/
 .gradle/
 .idea/
+.res/
 
 *.iml
 .DS_Store
