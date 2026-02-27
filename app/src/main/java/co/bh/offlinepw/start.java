@@ -12,7 +12,6 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -27,6 +26,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.regex.Matcher;
@@ -35,24 +36,25 @@ import java.util.regex.Pattern;
 
 public class start extends AppCompatActivity{
 
-	public Context cx = null;
-	public db DB = null;
+	public Context cx=null;
+	public db DB=null;
 
-	@Override protected void onCreate(Bundle savedInstanceState){
+	@Override
+	protected void onCreate(Bundle savedInstanceState){
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-		cx = getApplicationContext();
+		cx=getApplicationContext();
 
 		DB=new db(cx);
 		if(!DB.mem.containsKey("ok"))
 			toast("Error: `mem` not loaded");
 		if(KV("ready").isEmpty()){
 			Cursor keys=DB.sel("select * from kv;");
-			if(keys!=null && keys.getCount()>0){
+			if(keys!=null&&keys.getCount()>0){
 				DB.mem.put("ready","9");// may success
 				keys.moveToFirst();
 				do{
-					String k="",v="";
+					String k="", v="";
 					try{
 						k=keys.getString(0);
 						v=keys.getString(1);
@@ -69,94 +71,71 @@ public class start extends AppCompatActivity{
 		if(toInt(KV("ready"))<10)
 			toast("error while load `kv`");
 
-		Button btn_add = findViewById(R.id.btn_add);
+		Button btn_add=findViewById(R.id.btn_add);
 		btn_add.setOnClickListener(view->{
-			ConstraintLayout ol = new ConstraintLayout(cx);
+			ConstraintLayout ol=new ConstraintLayout(cx);
 			ol.setId(ViewCompat.generateViewId());
 			ol.setLayoutParams(new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.MATCH_PARENT,ConstraintLayout.LayoutParams.MATCH_PARENT));
 			ol.setBackgroundColor(0xDD000000);
 			ol.setClickable(true);
-			LinearLayout cl1 = new LinearLayout(cx);
+			LinearLayout cl1=new LinearLayout(cx);
 			cl1.setId(ViewCompat.generateViewId());
 			cl1.setOrientation(LinearLayout.VERTICAL);
 			cl1.setPadding(32,32,32,32);
-			GradientDrawable shape = new GradientDrawable();
+			GradientDrawable shape=new GradientDrawable();
 			shape.setShape(GradientDrawable.RECTANGLE);
 			shape.setColor(0xFF424242);
 			shape.setCornerRadius(24f);
 			cl1.setBackground(shape);
-			EditText inp1 = new EditText(cx);
+			EditText inp1=new EditText(cx);
+			inp1.setSingleLine(true);
 			inp1.setHint("Enter Folder Name");
-			LinearLayout cl2 = new LinearLayout(cx);
+			LinearLayout cl2=new LinearLayout(cx);
 			cl2.setId(ViewCompat.generateViewId());
-			Button btn1 = new Button(cx);
+			Button btn1=new Button(cx);
 			btn1.setText("OK");
-			Button btn2 = new Button(cx);
+			Button btn2=new Button(cx);
 			btn2.setText("Cancel");
 			cl1.addView(inp1);
 			cl2.addView(btn1);
 			cl2.addView(btn2);
 			cl1.addView(cl2);
 			ol.addView(cl1);
-			ConstraintSet cset = new ConstraintSet();
+			ConstraintSet cset=new ConstraintSet();
 			cset.clone(ol);
-			cset.centerHorizontally(cl1.getId(), ConstraintSet.PARENT_ID);
-			cset.centerVertically(cl1.getId(), ConstraintSet.PARENT_ID);
+			cset.centerHorizontally(cl1.getId(),ConstraintSet.PARENT_ID);
+			cset.centerVertically(cl1.getId(),ConstraintSet.PARENT_ID);
 			cset.applyTo(ol);
-			ViewGroup root = findViewById(android.R.id.content);
+			ViewGroup root=findViewById(android.R.id.content);
 			root.addView(ol);
 			btn2.setOnClickListener(v->root.removeView(ol));
 			btn1.setOnClickListener(v->{
 				String name=inp1.getText().toString();
 				if(name.length()>2){
-					root.removeView(ol);
-				}else{
-					inp1.setBackgroundColor(0xFFFF8899);
+					String curr=KV("path");
+					int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
+					if(exists==0){
+						if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
+							root.removeView(ol);
+							re_draw(cx);
+						}
+					}
 				}
+				GradientDrawable border=new GradientDrawable();
+				border.setColor(Color.TRANSPARENT);
+				border.setStroke(5,Color.RED);
+				inp1.setBackground(border);
 			});
 		});
-		//ArrayList<HashMap<String,String>> list=DB.selrow("");
-		ScrollView sv2 = findViewById(R.id.sv2);
-		LinearLayout cl1 = new LinearLayout(cx);
-		cl1.setOrientation(LinearLayout.VERTICAL);
-		for(int i=0;i<4;i++){
-			CardView cv1 = new CardView(cx);
-			cv1.setBackgroundColor(0xFF323232);
-			LinearLayout.LayoutParams cv1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,72){{
-				setMargins(0,8,0,0);
-			}};
-			cv1.setLayoutParams(cv1p);
-			cv1.setContentPadding(16,12,0,0);
-			cv1.setOnClickListener(v->toast("Clicked !"));
-			cv1.setForeground(selectableItemBg(cx));
-			LinearLayout cl2=new LinearLayout(cx);
-			cl2.setOrientation(LinearLayout.HORIZONTAL);
-			ImageView ico1=new ImageView(cx);
-			ico1.setLayoutParams(new ViewGroup.LayoutParams(48,48));
-			ico1.setImageResource(R.drawable.folder);
-			TextView txt1=new TextView(cx);
-			LinearLayout.LayoutParams txt1lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,48);
-			txt1lp.setMargins(24,0,0,0);
-			txt1.setLayoutParams(txt1lp);
-			txt1.setTextSize(18);
-			txt1.setTextColor(0xFFCFCFCF);
-			txt1.setText("Cyru55");
-			txt1.setGravity(Gravity.CENTER_VERTICAL);
-			cl2.addView(ico1);
-			cl2.addView(txt1);
-			cv1.addView(cl2);
-			cl1.addView(cv1,cv1p);
-		}
-		View spacer = new View(cx);
-		spacer.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,800));
-		cl1.addView(spacer);
-		sv2.addView(cl1);
+
+		KV("path","0");
+		re_draw(cx);
 	}
 
-	public Drawable selectableItemBg(Context cxt) {
-		TypedValue outValue = new TypedValue();
-		cxt.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
-		return ContextCompat.getDrawable(cxt, outValue.resourceId);
+	public Drawable selectableItemBg(Context cxt){
+		TypedValue outValue=new TypedValue();
+		cxt.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,outValue,true);
+		return ContextCompat.getDrawable(cxt,outValue.resourceId);
 	}
 
 	public int toInt(Object o){
@@ -170,13 +149,17 @@ public class start extends AppCompatActivity{
 			if(m.find()){
 				str=toStr(m.group(0));
 			}else return 0;
-		}catch(Exception e){return 0;}
+		}catch(Exception e){
+			return 0;
+		}
 		int out=0;
 		try{
 			out=Integer.parseInt(str);
-		}catch(Exception ignored){}
+		}catch(Exception ignored){
+		}
 		return out;
 	}
+
 	public String toStr(Object o){
 		if(o instanceof String) return (String)o;
 		if(o==null) return "";
@@ -184,37 +167,84 @@ public class start extends AppCompatActivity{
 		if(o instanceof Integer||o instanceof Long) return String.valueOf(o);
 		try{
 			return o.toString();
-		}catch(Exception ignored){}
+		}catch(Exception ignored){
+		}
 		return "";
 	}
+
 	public String KV(String key){
-		if(!key.isEmpty()&& DB!=null && DB.mem.containsKey("ok") && toInt(DB.mem.get("ready"))>9 && DB.mem.containsKey(key))
+		if(!key.isEmpty()&&DB!=null&&DB.mem.containsKey("ok")&&toInt(DB.mem.get("ready"))>9&&DB.mem.containsKey(key))
 			return toStr(DB.mem.get(key));
 		return "";
 	}
+
 	public boolean KV(String key,String val){
-		if(!key.isEmpty()&& DB!=null && DB.mem.containsKey("ok") && toInt(DB.mem.get("ready"))>0){
+		if(!key.isEmpty()&&DB!=null&&DB.mem.containsKey("ok")&&toInt(DB.mem.get("ready"))>0){
 			DB.mem.put(key,val);
 			return true;
-		}return false;
+		}
+		return false;
 	}
+
 	public void toast(String txt){
 		Toast.makeText(cx,txt,Toast.LENGTH_LONG).show();
 	}
 
-}
+	public void re_draw(Context cx){
+		String curr=KV("path");
+		ArrayList<HashMap<String,String>> list=DB.selrow("select id,title from cat where parent="+curr+";");
+		ScrollView sv2=findViewById(R.id.sv2);
+		sv2.removeAllViews();
+		if(!list.isEmpty()){
+			LinearLayout cl1=new LinearLayout(cx);
+			cl1.setOrientation(LinearLayout.VERTICAL);
+			for(HashMap<String,String> row:list){
+				CardView cv1=new CardView(cx);
+				cv1.setBackgroundColor(0xFF323232);
+				LinearLayout.LayoutParams cv1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,72){{
+					setMargins(0,8,0,0);
+				}};
+				cv1.setLayoutParams(cv1p);
+				cv1.setContentPadding(16,12,0,0);
+				cv1.setOnClickListener(v->toast(toStr(row.get("id"))));
+				cv1.setForeground(selectableItemBg(cx));
+				cv1.setOnLongClickListener(v1->{
+					new MaterialAlertDialogBuilder(this)
+						.setCancelable(false)
+						.setIcon(android.R.drawable.ic_dialog_alert)
+						.setTitle("Remove")
+						.setMessage("Do you want to delete this folder & all of their children?")
+						.setNegativeButton("Cancel",null)
+						.setPositiveButton("OK",(di,i)->{
+							DB.exe("delete from cat where id="+toInt(row.get("id"))+";");
+							re_draw(cx);
+						})
+						.show();
+					return false;
+				});
+				LinearLayout cl2=new LinearLayout(cx);
+				cl2.setOrientation(LinearLayout.HORIZONTAL);
+				ImageView ico1=new ImageView(cx);
+				ico1.setLayoutParams(new ViewGroup.LayoutParams(48,48));
+				ico1.setImageResource(R.drawable.folder);
+				TextView txt1=new TextView(cx);
+				LinearLayout.LayoutParams txt1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,48);
+				txt1p.setMargins(24,0,0,0);
+				txt1.setLayoutParams(txt1p);
+				txt1.setTextSize(18);
+				txt1.setTextColor(0xFFCFCFCF);
+				txt1.setText(toStr(row.get("title")));
+				txt1.setGravity(Gravity.CENTER_VERTICAL);
+				cl2.addView(ico1);
+				cl2.addView(txt1);
+				cv1.addView(cl2);
+				cl1.addView(cv1,cv1p);
+			}
+			View spacer=new View(cx);
+			spacer.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,800));
+			cl1.addView(spacer);
+			sv2.addView(cl1);
+		}else toast("Empty !");
+	}
 
-/*
-		AlertDialog.Builder adb=new AlertDialog.Builder(cxt)
-			.setCancelable(false)
-			.setIcon(android.R.drawable.ic_dialog_alert)
-			.setTitle("")
-			.setMessage(str)
-			.setPositiveButton(R.string.base_alert_ok,ok_lis);
-		if(cancel_lis!=null){
-			adb.setNegativeButton(R.string.base_alert_cancel,cancel_lis);
-		}
-		AlertDialog ad=adb.create();
-		F.ad_b.add(ad);
-		ad.show();
-*/
+}
