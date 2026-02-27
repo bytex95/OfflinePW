@@ -2,17 +2,25 @@ package co.bh.offlinepw;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import android.content.Context;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -35,11 +43,7 @@ public class start extends AppCompatActivity{
 		setContentView(R.layout.start);
 		cx = getApplicationContext();
 
-		if(DB==null){
-			try{
-				DB=new db(cx);
-			}catch(Exception e){e.printStackTrace();}
-		}
+		DB=new db(cx);
 		if(!DB.mem.containsKey("ok"))
 			toast("Error: `mem` not loaded");
 		if(KV("ready").isEmpty()){
@@ -65,6 +69,52 @@ public class start extends AppCompatActivity{
 		if(toInt(KV("ready"))<10)
 			toast("error while load `kv`");
 
+		Button btn_add = findViewById(R.id.btn_add);
+		btn_add.setOnClickListener(view->{
+			ConstraintLayout ol = new ConstraintLayout(cx);
+			ol.setId(ViewCompat.generateViewId());
+			ol.setLayoutParams(new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.MATCH_PARENT,ConstraintLayout.LayoutParams.MATCH_PARENT));
+			ol.setBackgroundColor(0xDD000000);
+			ol.setClickable(true);
+			LinearLayout cl1 = new LinearLayout(cx);
+			cl1.setId(ViewCompat.generateViewId());
+			cl1.setOrientation(LinearLayout.VERTICAL);
+			cl1.setPadding(32,32,32,32);
+			GradientDrawable shape = new GradientDrawable();
+			shape.setShape(GradientDrawable.RECTANGLE);
+			shape.setColor(0xFF424242);
+			shape.setCornerRadius(24f);
+			cl1.setBackground(shape);
+			EditText inp1 = new EditText(cx);
+			inp1.setHint("Enter Folder Name");
+			LinearLayout cl2 = new LinearLayout(cx);
+			cl2.setId(ViewCompat.generateViewId());
+			Button btn1 = new Button(cx);
+			btn1.setText("OK");
+			Button btn2 = new Button(cx);
+			btn2.setText("Cancel");
+			cl1.addView(inp1);
+			cl2.addView(btn1);
+			cl2.addView(btn2);
+			cl1.addView(cl2);
+			ol.addView(cl1);
+			ConstraintSet cset = new ConstraintSet();
+			cset.clone(ol);
+			cset.centerHorizontally(cl1.getId(), ConstraintSet.PARENT_ID);
+			cset.centerVertically(cl1.getId(), ConstraintSet.PARENT_ID);
+			cset.applyTo(ol);
+			ViewGroup root = findViewById(android.R.id.content);
+			root.addView(ol);
+			btn2.setOnClickListener(v->root.removeView(ol));
+			btn1.setOnClickListener(v->{
+				String name=inp1.getText().toString();
+				if(name.length()>2){
+					root.removeView(ol);
+				}else{
+					inp1.setBackgroundColor(0xFFFF8899);
+				}
+			});
+		});
 		//ArrayList<HashMap<String,String>> list=DB.selrow("");
 		ScrollView sv2 = findViewById(R.id.sv2);
 		LinearLayout cl1 = new LinearLayout(cx);
@@ -72,13 +122,12 @@ public class start extends AppCompatActivity{
 		for(int i=0;i<4;i++){
 			CardView cv1 = new CardView(cx);
 			cv1.setBackgroundColor(0xFF323232);
-			CardView.LayoutParams cv1lp = new CardView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,72);
-			cv1lp.setMargins(0,8,0,0);
-			cv1.setLayoutParams(cv1lp);
+			LinearLayout.LayoutParams cv1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,72){{
+				setMargins(0,8,0,0);
+			}};
+			cv1.setLayoutParams(cv1p);
 			cv1.setContentPadding(16,12,0,0);
-			cv1.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){
-				toast("Clicked !");
-			}});
+			cv1.setOnClickListener(v->toast("Clicked !"));
 			cv1.setForeground(selectableItemBg(cx));
 			LinearLayout cl2=new LinearLayout(cx);
 			cl2.setOrientation(LinearLayout.HORIZONTAL);
@@ -96,8 +145,11 @@ public class start extends AppCompatActivity{
 			cl2.addView(ico1);
 			cl2.addView(txt1);
 			cv1.addView(cl2);
-			cl1.addView(cv1);
+			cl1.addView(cv1,cv1p);
 		}
+		View spacer = new View(cx);
+		spacer.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,800));
+		cl1.addView(spacer);
 		sv2.addView(cl1);
 	}
 
