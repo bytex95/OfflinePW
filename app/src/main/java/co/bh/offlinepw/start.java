@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -20,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -29,6 +31,7 @@ import android.widget.Toast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -39,8 +42,7 @@ public class start extends AppCompatActivity{
 	public Context cx=null;
 	public db DB=null;
 
-	@Override
-	protected void onCreate(Bundle savedInstanceState){
+	@Override protected void onCreate(Bundle savedInstanceState){
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
 		cx=getApplicationContext();
@@ -132,10 +134,10 @@ public class start extends AppCompatActivity{
 		re_draw(cx);
 	}
 
-	public Drawable selectableItemBg(Context cxt){
+	public Drawable selectableItemBg(Context cx){
 		TypedValue outValue=new TypedValue();
-		cxt.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,outValue,true);
-		return ContextCompat.getDrawable(cxt,outValue.resourceId);
+		cx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,outValue,true);
+		return ContextCompat.getDrawable(cx,outValue.resourceId);
 	}
 
 	public int toInt(Object o){
@@ -155,8 +157,7 @@ public class start extends AppCompatActivity{
 		int out=0;
 		try{
 			out=Integer.parseInt(str);
-		}catch(Exception ignored){
-		}
+		}catch(Exception ignored){}
 		return out;
 	}
 
@@ -167,8 +168,7 @@ public class start extends AppCompatActivity{
 		if(o instanceof Integer||o instanceof Long) return String.valueOf(o);
 		try{
 			return o.toString();
-		}catch(Exception ignored){
-		}
+		}catch(Exception ignored){}
 		return "";
 	}
 
@@ -205,8 +205,11 @@ public class start extends AppCompatActivity{
 					setMargins(0,8,0,0);
 				}};
 				cv1.setLayoutParams(cv1p);
-				cv1.setContentPadding(16,12,0,0);
-				cv1.setOnClickListener(v->toast(toStr(row.get("id"))));
+				cv1.setContentPadding(16,8,0,0);
+				cv1.setOnClickListener(v->{
+					KV("path",row.get("id"));
+					re_draw(cx);
+				});
 				cv1.setForeground(selectableItemBg(cx));
 				cv1.setOnLongClickListener(v1->{
 					new MaterialAlertDialogBuilder(this)
@@ -245,6 +248,49 @@ public class start extends AppCompatActivity{
 			cl1.addView(spacer);
 			sv2.addView(cl1);
 		}else toast("Empty !");
+		HorizontalScrollView sv1=findViewById(R.id.sv1);
+		sv1.removeAllViews();
+		LinearLayout ll=new LinearLayout(cx);
+		ll.setOrientation(LinearLayout.HORIZONTAL);
+		if(curr.equals("0")){
+			ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
+		}else{
+			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){// android 6+
+				list=DB.selrow("WITH RECURSIVE path AS (SELECT id,parent,title FROM cat WHERE id="+curr+" UNION ALL SELECT t.id,t.parent,t.title FROM cat t JOIN path a ON t.id=a.parent) SELECT id,title FROM path;");
+			}else{// old devices not supports SQLite CTE recursive query
+				String current=curr;
+				list=new ArrayList<>();
+				while(!current.equals("0")){
+					HashMap<String,String> row=DB.se1row("SELECT id,parent,title FROM  cat WHERE id="+current+";");
+					if(!row.isEmpty()){
+						current=row.get("parent");
+						list.add(row);
+					}
+				}
+				Collections.reverse(list);
+			}
+			if(!list.isEmpty()){
+				ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
+				for(HashMap<String,String> row:list){
+					ll.addView(top_path(row));
+				}
+			}else toast("Query result is empty");
+		}
+		sv1.addView(ll);
+	}
+
+	public Button top_path(HashMap<String,String> row){
+		int id=toInt(row.get("id"));
+		Button btn=new androidx.appcompat.widget.AppCompatButton(getApplicationContext());
+		btn.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,56));
+		btn.setPadding(12,12,12,12);
+		btn.setMinimumWidth(0);
+		btn.setText(row.get("title"));
+		btn.setOnClickListener(v1->{
+			KV("path",toStr(id));
+			re_draw(cx);
+		});
+		return btn;
 	}
 
 }
