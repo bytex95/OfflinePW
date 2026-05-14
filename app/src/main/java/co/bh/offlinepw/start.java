@@ -259,11 +259,10 @@ public class start extends AppCompatActivity{
 			list=new ArrayList<>();
 			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){// android 6+
 				list=DB.selrow("WITH RECURSIVE path AS (SELECT id,parent,title FROM cat WHERE id="+curr+" UNION ALL SELECT t.id,t.parent,t.title FROM cat t JOIN path a ON t.id=a.parent) SELECT id,title FROM path;");
-				if(list.size()<1)
+				if(list.isEmpty())
 					toast("CTE query fail @"+Build.VERSION.SDK_INT);
 			}else{// old devices not supports SQLite CTE recursive query
 				String current=curr;
-				list=new ArrayList<>();
 				while(!current.equals("0")){
 					HashMap<String,String> row=DB.se1row("SELECT id,parent,title FROM cat WHERE id="+current+";");
 					if(!row.isEmpty()){
@@ -271,8 +270,8 @@ public class start extends AppCompatActivity{
 						list.add(row);
 					}
 				}
-				Collections.reverse(list);
 			}
+			Collections.reverse(list);
 			if(!list.isEmpty()){
 				ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
 				for(HashMap<String,String> row:list){
