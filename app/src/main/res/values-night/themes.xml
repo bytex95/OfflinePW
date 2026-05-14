@@ -6,7 +6,4 @@
 
 	<style name="Theme.OfflinePW" parent="Base.Theme.OfflinePW" />
 
-	<style name="Theme.Material3.Dark" parent="Theme.Material3.Dark.NoActionBar">
-	</style>
-
 </resources>

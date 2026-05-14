@@ -28,6 +28,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -255,13 +256,16 @@ public class start extends AppCompatActivity{
 		if(curr.equals("0")){
 			ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
 		}else{
+			list=new ArrayList<>();
 			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){// android 6+
 				list=DB.selrow("WITH RECURSIVE path AS (SELECT id,parent,title FROM cat WHERE id="+curr+" UNION ALL SELECT t.id,t.parent,t.title FROM cat t JOIN path a ON t.id=a.parent) SELECT id,title FROM path;");
+				if(list.size()<1)
+					toast("CTE query fail @"+Build.VERSION.SDK_INT);
 			}else{// old devices not supports SQLite CTE recursive query
 				String current=curr;
 				list=new ArrayList<>();
 				while(!current.equals("0")){
-					HashMap<String,String> row=DB.se1row("SELECT id,parent,title FROM  cat WHERE id="+current+";");
+					HashMap<String,String> row=DB.se1row("SELECT id,parent,title FROM cat WHERE id="+current+";");
 					if(!row.isEmpty()){
 						current=row.get("parent");
 						list.add(row);
@@ -281,9 +285,10 @@ public class start extends AppCompatActivity{
 
 	public Button top_path(HashMap<String,String> row){
 		int id=toInt(row.get("id"));
-		Button btn=new androidx.appcompat.widget.AppCompatButton(getApplicationContext());
-		btn.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,56));
+		Button btn=new MaterialButton(this);
+		btn.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,56){{ setMargins(4,0,0,0); }});
 		btn.setPadding(12,12,12,12);
+		btn.setMinWidth(0);
 		btn.setMinimumWidth(0);
 		btn.setText(row.get("title"));
 		btn.setOnClickListener(v1->{

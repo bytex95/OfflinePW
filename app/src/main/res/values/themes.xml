@@ -1,12 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-	<style name="Base.Theme.OfflinePW" parent="Theme.Material3.DayNight.NoActionBar">
+	<style name="Base.Theme.OfflinePW" parent="Theme.Material3.Light.NoActionBar">
 		<!-- <item name="colorPrimary">@color/my_light_primary</item> -->
 	</style>
 
 	<style name="Theme.OfflinePW" parent="Base.Theme.OfflinePW" />
-
-	<style name="Theme.Material3.DayNight" parent="Theme.Material3.DayNight.NoActionBar">
-	</style>
 
 </resources>
