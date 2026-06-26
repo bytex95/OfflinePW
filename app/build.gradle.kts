@@ -7,7 +7,7 @@ android {
 	compileSdk = 36
 	defaultConfig {
 		applicationId = "co.bh.offlinepw"
-		minSdk = 16
+		minSdk = 14
 		targetSdk = 36
 		versionCode = 3
 		versionName = "0.3"

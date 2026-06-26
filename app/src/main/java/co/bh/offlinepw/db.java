@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.os.Build;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -33,7 +34,8 @@ public class db extends SQLiteOpenHelper{
 
 	@Override public void onConfigure(SQLiteDatabase db) {
 		super.onConfigure(db);
-		db.setForeignKeyConstraintsEnabled(true);
+		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
+			db.setForeignKeyConstraintsEnabled(true);
 	}
 
 	@Override public void onCreate(SQLiteDatabase db){

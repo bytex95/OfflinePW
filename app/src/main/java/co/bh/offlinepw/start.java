@@ -1,6 +1,8 @@
 package co.bh.offlinepw;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatButton;
+import androidx.appcompat.widget.AppCompatEditText;
 import androidx.cardview.widget.CardView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
@@ -40,15 +42,13 @@ import java.util.regex.Pattern;
 
 public class start extends AppCompatActivity{
 
-	public Context cx=null;
 	public db DB=null;
 
 	@Override protected void onCreate(Bundle savedInstanceState){
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-		cx=getApplicationContext();
 
-		DB=new db(cx);
+		DB=new db(this);
 		if(!DB.mem.containsKey("ok"))
 			toast("Error: `mem` not loaded");
 		if(KV("ready").isEmpty()){
@@ -76,29 +76,39 @@ public class start extends AppCompatActivity{
 
 		Button btn_add=findViewById(R.id.btn_add);
 		btn_add.setOnClickListener(view->{
-			ConstraintLayout ol=new ConstraintLayout(cx);
-			ol.setId(ViewCompat.generateViewId());
-			ol.setLayoutParams(new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.MATCH_PARENT,ConstraintLayout.LayoutParams.MATCH_PARENT));
-			ol.setBackgroundColor(0xDD000000);
-			ol.setClickable(true);
-			LinearLayout cl1=new LinearLayout(cx);
-			cl1.setId(ViewCompat.generateViewId());
-			cl1.setOrientation(LinearLayout.VERTICAL);
-			cl1.setPadding(32,32,32,32);
-			GradientDrawable shape=new GradientDrawable();
-			shape.setShape(GradientDrawable.RECTANGLE);
-			shape.setColor(0xFF424242);
-			shape.setCornerRadius(24f);
-			cl1.setBackground(shape);
-			EditText inp1=new EditText(cx);
-			inp1.setSingleLine(true);
-			inp1.setHint("Enter Folder Name");
-			LinearLayout cl2=new LinearLayout(cx);
-			cl2.setId(ViewCompat.generateViewId());
-			Button btn1=new Button(cx);
-			btn1.setText("OK");
-			Button btn2=new Button(cx);
-			btn2.setText("Cancel");
+			ConstraintLayout ol=new ConstraintLayout(this){{
+				setId(ViewCompat.generateViewId());
+				setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
+				setBackgroundColor(0xDD000000);
+				setClickable(true);
+			}};
+			LinearLayout cl1=new LinearLayout(this){{
+				setId(ViewCompat.generateViewId());
+				setOrientation(LinearLayout.VERTICAL);
+				setPadding(32,32,32,32);
+				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+					setMargins(16,16,16,16);
+				}});
+				GradientDrawable shape=new GradientDrawable();
+				shape.setShape(GradientDrawable.RECTANGLE);
+				shape.setColor(0xFF424242);
+				shape.setCornerRadius(24f);
+				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
+					setBackground(shape);
+			}};
+			EditText inp1=new AppCompatEditText(this){{
+				setSingleLine(true);
+				setHint("Enter Folder Name");
+			}};
+			LinearLayout cl2=new LinearLayout(this){{
+				setId(ViewCompat.generateViewId());
+			}};
+			Button btn1=new AppCompatButton(this){{
+				setText("OK");
+			}};
+			Button btn2=new AppCompatButton(this){{
+				setText("Cancel");
+			}};
 			cl1.addView(inp1);
 			cl2.addView(btn1);
 			cl2.addView(btn2);
@@ -120,19 +130,19 @@ public class start extends AppCompatActivity{
 					if(exists==0){
 						if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
 							root.removeView(ol);
-							re_draw(cx);
+							re_draw(this);
 						}
 					}
 				}
-				GradientDrawable border=new GradientDrawable();
-				border.setColor(Color.TRANSPARENT);
-				border.setStroke(5,Color.RED);
-				inp1.setBackground(border);
+				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
+					inp1.setBackground(new GradientDrawable(){{
+						setColor(Color.TRANSPARENT);
+						setStroke(5,Color.RED);
+					}});
 			});
 		});
-
 		KV("path","0");
-		re_draw(cx);
+		re_draw(this);
 	}
 
 	public Drawable selectableItemBg(Context cx){
@@ -188,7 +198,7 @@ public class start extends AppCompatActivity{
 	}
 
 	public void toast(String txt){
-		Toast.makeText(cx,txt,Toast.LENGTH_LONG).show();
+		Toast.makeText(this,txt,Toast.LENGTH_LONG).show();
 	}
 
 	public void re_draw(Context cx){
@@ -292,7 +302,7 @@ public class start extends AppCompatActivity{
 		btn.setText(row.get("title"));
 		btn.setOnClickListener(v1->{
 			KV("path",toStr(id));
-			re_draw(cx);
+			re_draw(this);
 		});
 		return btn;
 	}
