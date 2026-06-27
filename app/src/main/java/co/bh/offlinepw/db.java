@@ -32,10 +32,17 @@ public class db extends SQLiteOpenHelper{
 		}catch(Exception e){ Log.e("E","ready=1");mem.put("ready","1"); }
 	}
 
-	@Override public void onConfigure(SQLiteDatabase db) {
+	@Override public void onConfigure(SQLiteDatabase db){
 		super.onConfigure(db);
 		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
 			db.setForeignKeyConstraintsEnabled(true);
+	}
+
+	@Override public void onOpen(SQLiteDatabase db){
+		super.onOpen(db);
+		if(Build.VERSION.SDK_INT<Build.VERSION_CODES.JELLY_BEAN)// backward compatibility
+			if(!db.isReadOnly())
+				db.execSQL("PRAGMA foreign_keys = ON;");
 	}
 
 	@Override public void onCreate(SQLiteDatabase db){
@@ -53,6 +60,7 @@ public class db extends SQLiteOpenHelper{
 
 	@Override public void onUpgrade(SQLiteDatabase db,int oldversion,int newversion){
 		Log.e("E","db@onUpgrade");
+		//db.execSQL("PRAGMA foreign_keys = ON;");
 		db.execSQL("DROP TABLE IF EXISTS `cat`;");
 		db.execSQL("DROP TABLE IF EXISTS `pw`;");
 		onCreate(db);

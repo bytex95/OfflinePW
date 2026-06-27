@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -96,7 +97,7 @@ public class start extends AppCompatActivity{
 				}});
 				pop_bg_radius(this);
 			}};
-			EditText inp1=new AppCompatEditText(this){{
+			EditText inp_folder=new AppCompatEditText(this){{
 				setSingleLine(true);
 				setHint("Enter Folder Name");
 				/*if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
@@ -106,28 +107,29 @@ public class start extends AppCompatActivity{
 					}});
 				}*/
 			}};
-			cl1.addView(inp1);
+			cl1.addView(inp_folder);
 			cl1.addView(new LinearLayout(this){{
 				setId(ViewCompat.generateViewId());
 				addView(new AppCompatButton(getContext()){{
 					setText("OK");
 					setOnClickListener(v2->{
-						String name=inp1.getText().toString();
+						String name=inp_folder.getText().toString();
 						if(name.length()>2){
 							String curr=KV("path");
-							int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
+							int exists=toInt(DB.se1("select id from cat where parent="+curr+" and title='"+safe_sql(name)+"';"));
 							if(exists==0){
 								if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
 									root.removeView(ol);
 									re_draw(getContext());
 								}
+							}else alert("such Folder exists now!");
+						}else{
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+								inp_folder.setBackground(new GradientDrawable(){{
+									setColor(Color.TRANSPARENT);
+									setStroke(5,Color.RED);
+								}});
 							}
-						}
-						if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
-							inp1.setBackground(new GradientDrawable(){{
-								setColor(Color.TRANSPARENT);
-								setStroke(5,Color.RED);
-							}});
 						}
 					});
 				}});
@@ -144,31 +146,33 @@ public class start extends AppCompatActivity{
 					setMargins(16,16,16,16);
 				}});
 				pop_bg_radius(this);
-				addView(new AppCompatEditText(getContext()){{
+				AppCompatEditText inp_card=new AppCompatEditText(getContext()){{
 					setSingleLine(true);
 					setHint("Enter Card Name");
-				}});
+				}};
+				addView(inp_card);
 				addView(new LinearLayout(getContext()){{
 					setId(ViewCompat.generateViewId());
 					addView(new AppCompatButton(getContext()){{
 						setText("OK");
 						setOnClickListener(v2->{
-							String name=inp1.getText().toString();
+							String name=inp_card.getText().toString();
 							if(name.length()>2){
 								String curr=KV("path");
-								int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
+								int exists=toInt(DB.se1("select cat from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
 								if(exists==0){
-									if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
+									if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","hint",""})){
 										root.removeView(ol);
 										re_draw(getContext());
 									}
+								}else alert("this Card name exists now!");
+							}else{
+								if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+									inp_card.setBackground(new GradientDrawable(){{
+										setColor(Color.TRANSPARENT);
+										setStroke(5,Color.RED);
+									}});
 								}
-							}
-							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
-								inp1.setBackground(new GradientDrawable(){{
-									setColor(Color.TRANSPARENT);
-									setStroke(5,Color.RED);
-								}});
 							}
 						});
 					}});
@@ -268,43 +272,60 @@ public class start extends AppCompatActivity{
 		return false;
 	}
 
+	public String safe_sql(String str){
+		return str.replaceAll("[\\x00-\\x1F\\x22\\x27\\x7F]","");
+	}
 	public void toast(String txt){
 		Toast.makeText(this,txt,Toast.LENGTH_LONG).show();
 	}
 
+	public void alert(String txt){ alert(txt,null,null); }
+	public void alert(String txt,DialogInterface.OnClickListener ok,DialogInterface.OnClickListener cl){
+		MaterialAlertDialogBuilder ad=new MaterialAlertDialogBuilder(start.this){{
+			setCancelable(false);
+			setIcon(android.R.drawable.ic_dialog_alert);
+			//setTitle("");
+			setMessage(txt);
+			if(cl!=null)
+				setNegativeButton("Cancel",cl);
+			setPositiveButton("OK",ok);
+		}};
+		ad.show();
+	}
+
 	public void re_draw(Context cx){
 		String curr=KV("path");
-		ArrayList<HashMap<String,String>> list=DB.selrow("select id,title from cat where parent="+curr+";");
+		ArrayList<HashMap<String,String>> folders=DB.selrow("select id,title from cat where parent="+curr+";");
 		ScrollView sv2=findViewById(R.id.sv2);
 		sv2.removeAllViews();
-		if(!list.isEmpty()){
-			LinearLayout cl1=new LinearLayout(cx){{
+		LinearLayout cl1=null;
+		boolean have_any_record=false;
+		if(!folders.isEmpty()){
+			have_any_record=true;
+			cl1=new LinearLayout(cx){{
 				setOrientation(LinearLayout.VERTICAL);
 			}};
-			for(HashMap<String,String> row:list){
+			for(HashMap<String,String> row:folders){
 				cl1.addView(new CardView(cx){{
 					setBackgroundColor(0xFF323232);
 					setLayoutParams(new LinearLayout.LayoutParams(-1,72){{
 						setMargins(0,8,0,0);
 					}});
-					setContentPadding(16,8,0,0);
+					setContentPadding(16,0,0,0);
 					setForeground(selectableItemBg(cx));
 					setOnClickListener(v1->{
 						KV("path",row.get("id"));
 						re_draw(cx);
 					});
 					setOnLongClickListener(v1->{
-						new MaterialAlertDialogBuilder(getContext())
-							.setCancelable(false)
-							.setIcon(android.R.drawable.ic_dialog_alert)
-							.setTitle("Remove")
-							.setMessage("Do you want to delete this folder & all of their children?")
-							.setNegativeButton("Cancel",null)
-							.setPositiveButton("OK",(di,i)->{
+						alert(
+							"Do you want to delete this folder & all of their children?",
+							(di,i)->{
 								DB.exe("delete from cat where id="+toInt(row.get("id"))+";");
 								re_draw(cx);
-							})
-							.show();
+							},
+							(di,i)->{}
+						);
 						return false;
 					});
 					addView(new LinearLayout(cx){{// horizontal row
@@ -326,11 +347,63 @@ public class start extends AppCompatActivity{
 					}});
 				}});
 			}
+		}
+		ArrayList<HashMap<String,String>> cards=DB.selrow("select cat,title from pw where cat="+curr+";");
+		if(!cards.isEmpty()){
+			have_any_record=true;
+			if(cl1==null){
+				cl1=new LinearLayout(cx){{ setOrientation(LinearLayout.VERTICAL); }};
+			}
+			for(HashMap<String,String> row:cards){
+				cl1.addView(new CardView(cx){{
+					setBackgroundColor(0xFF363636);
+					setLayoutParams(new LinearLayout.LayoutParams(-1,72){{
+						setMargins(0,8,0,0);
+					}});
+					setContentPadding(16,0,0,0);
+					setForeground(selectableItemBg(cx));
+					setOnClickListener(v1->{
+						//KV("path",row.get("id"));
+						//re_draw(cx);
+					});
+					setOnLongClickListener(v1->{
+						alert(
+							"Do you want to delete this Card?",
+							(di,i)->{
+								//DB.exe("delete from cat where id="+toInt(row.get("id"))+";");
+								//re_draw(cx);
+							},
+							(di,i)->{}
+						);
+						return false;
+					});
+					addView(new LinearLayout(cx){{// horizontal row
+						addView(new AppCompatImageView(cx){{// icon
+							setLayoutParams(new ViewGroup.LayoutParams(48,48));
+							setImageResource(R.drawable.card);
+						}});
+						addView(new AppCompatTextView(cx){{// text
+							setLayoutParams(new LinearLayout.LayoutParams(-1,48){{
+								setMargins(24,0,0,0);
+							}});
+							setTextSize(18);
+							setTextColor(0xFFCFCFCF);
+							setText(toStr(row.get("title")));
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+								setTextDirection(TEXT_DIRECTION_LTR);
+							setGravity(Gravity.CENTER_VERTICAL);
+						}});
+					}});
+				}});
+			}
+		}
+		if(have_any_record){
 			cl1.addView(new View(cx){{
 				setLayoutParams(new LinearLayout.LayoutParams(-1,800));
 			}});
 			sv2.addView(cl1);
 		}else toast("Empty !");
+
 		HorizontalScrollView sv1=findViewById(R.id.sv1);
 		sv1.removeAllViews();
 		LinearLayout ll=new LinearLayout(cx);
@@ -338,7 +411,7 @@ public class start extends AppCompatActivity{
 		if(curr.equals("0")){
 			ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
 		}else{
-			list=new ArrayList<>();
+			ArrayList<HashMap<String,String>> list=new ArrayList<>();
 			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){// android 6+
 				list=DB.selrow("WITH RECURSIVE path AS (SELECT id,parent,title FROM cat WHERE id="+curr+" UNION ALL SELECT t.id,t.parent,t.title FROM cat t JOIN path a ON t.id=a.parent) SELECT id,title FROM path;");
 				if(list.isEmpty())
