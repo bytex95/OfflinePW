@@ -3,6 +3,9 @@ package co.bh.offlinepw;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.AppCompatRadioButton;
+import androidx.appcompat.widget.AppCompatTextView;
 import androidx.cardview.widget.CardView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
@@ -12,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -75,7 +79,8 @@ public class start extends AppCompatActivity{
 			toast("error while load `kv`");
 
 		Button btn_add=findViewById(R.id.btn_add);
-		btn_add.setOnClickListener(view->{
+		btn_add.setOnClickListener(v1->{
+			ViewGroup root=findViewById(android.R.id.content);
 			ConstraintLayout ol=new ConstraintLayout(this){{
 				setId(ViewCompat.generateViewId());
 				setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
@@ -89,57 +94,123 @@ public class start extends AppCompatActivity{
 				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
 					setMargins(16,16,16,16);
 				}});
-				GradientDrawable shape=new GradientDrawable();
-				shape.setShape(GradientDrawable.RECTANGLE);
-				shape.setColor(0xFF424242);
-				shape.setCornerRadius(24f);
-				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
-					setBackground(shape);
+				pop_bg_radius(this);
 			}};
 			EditText inp1=new AppCompatEditText(this){{
 				setSingleLine(true);
 				setHint("Enter Folder Name");
-			}};
-			LinearLayout cl2=new LinearLayout(this){{
-				setId(ViewCompat.generateViewId());
-			}};
-			Button btn1=new AppCompatButton(this){{
-				setText("OK");
-			}};
-			Button btn2=new AppCompatButton(this){{
-				setText("Cancel");
+				/*if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+					setBackground(new GradientDrawable(){{
+						setColor(Color.TRANSPARENT);
+						setStroke(1,0xFFA0A0A0);
+					}});
+				}*/
 			}};
 			cl1.addView(inp1);
-			cl2.addView(btn1);
-			cl2.addView(btn2);
-			cl1.addView(cl2);
-			ol.addView(cl1);
-			ConstraintSet cset=new ConstraintSet();
-			cset.clone(ol);
-			cset.centerHorizontally(cl1.getId(),ConstraintSet.PARENT_ID);
-			cset.centerVertically(cl1.getId(),ConstraintSet.PARENT_ID);
-			cset.applyTo(ol);
-			ViewGroup root=findViewById(android.R.id.content);
-			root.addView(ol);
-			btn2.setOnClickListener(v->root.removeView(ol));
-			btn1.setOnClickListener(v->{
-				String name=inp1.getText().toString();
-				if(name.length()>2){
-					String curr=KV("path");
-					int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
-					if(exists==0){
-						if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
-							root.removeView(ol);
-							re_draw(this);
+			cl1.addView(new LinearLayout(this){{
+				setId(ViewCompat.generateViewId());
+				addView(new AppCompatButton(getContext()){{
+					setText("OK");
+					setOnClickListener(v2->{
+						String name=inp1.getText().toString();
+						if(name.length()>2){
+							String curr=KV("path");
+							int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
+							if(exists==0){
+								if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
+									root.removeView(ol);
+									re_draw(getContext());
+								}
+							}
 						}
-					}
-				}
-				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
-					inp1.setBackground(new GradientDrawable(){{
-						setColor(Color.TRANSPARENT);
-						setStroke(5,Color.RED);
+						if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+							inp1.setBackground(new GradientDrawable(){{
+								setColor(Color.TRANSPARENT);
+								setStroke(5,Color.RED);
+							}});
+						}
+					});
+				}});
+				addView(new AppCompatButton(getContext()){{
+					setText("Cancel");
+					setOnClickListener(v2->root.removeView(ol));
+				}});
+			}});
+			LinearLayout cl2=new LinearLayout(this){{
+				setId(ViewCompat.generateViewId());
+				setOrientation(LinearLayout.VERTICAL);
+				setPadding(32,32,32,32);
+				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+					setMargins(16,16,16,16);
+				}});
+				pop_bg_radius(this);
+				addView(new AppCompatEditText(getContext()){{
+					setSingleLine(true);
+					setHint("Enter Card Name");
+				}});
+				addView(new LinearLayout(getContext()){{
+					setId(ViewCompat.generateViewId());
+					addView(new AppCompatButton(getContext()){{
+						setText("OK");
+						setOnClickListener(v2->{
+							String name=inp1.getText().toString();
+							if(name.length()>2){
+								String curr=KV("path");
+								int exists=toInt(DB.se1("select id from cat where parent='"+curr+"' and title='"+name+"';"));
+								if(exists==0){
+									if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
+										root.removeView(ol);
+										re_draw(getContext());
+									}
+								}
+							}
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+								inp1.setBackground(new GradientDrawable(){{
+									setColor(Color.TRANSPARENT);
+									setStroke(5,Color.RED);
+								}});
+							}
+						});
 					}});
-			});
+					addView(new AppCompatButton(getContext()){{
+						setText("Cancel");
+						setOnClickListener(v2->root.removeView(ol));
+					}});
+				}});
+			}};
+			LinearLayout clr=new LinearLayout(this){{
+				setId(ViewCompat.generateViewId());
+				setPadding(32,32,32,32);
+				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+					setMargins(16,16,16,16);
+				}});
+				pop_bg_radius(this);
+				addView(new AppCompatTextView(getContext()){{
+					setText("Create a");
+					setTextColor(0xFF808080);
+				}});
+				addView(new AppCompatRadioButton(getContext()){{
+					setText("Folder");
+					setTextColor(0xFFABABAB);
+					setOnClickListener(v2->{
+						ol.removeAllViews();
+						ol.addView(cl1);
+						center_it(ol,cl1);
+					});
+				}});
+				addView(new AppCompatRadioButton(getContext()){{
+					setText("Card");
+					setTextColor(0xFFABABAB);
+					setOnClickListener(v2->{
+						ol.removeAllViews();
+						ol.addView(cl2);
+						center_it(ol,cl2);
+					});
+				}});
+			}};
+			ol.addView(clr);
+			center_it(ol,clr);
+			root.addView(ol);
 		});
 		KV("path","0");
 		re_draw(this);
@@ -207,56 +278,57 @@ public class start extends AppCompatActivity{
 		ScrollView sv2=findViewById(R.id.sv2);
 		sv2.removeAllViews();
 		if(!list.isEmpty()){
-			LinearLayout cl1=new LinearLayout(cx);
-			cl1.setOrientation(LinearLayout.VERTICAL);
+			LinearLayout cl1=new LinearLayout(cx){{
+				setOrientation(LinearLayout.VERTICAL);
+			}};
 			for(HashMap<String,String> row:list){
-				CardView cv1=new CardView(cx);
-				cv1.setBackgroundColor(0xFF323232);
-				LinearLayout.LayoutParams cv1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,72){{
-					setMargins(0,8,0,0);
-				}};
-				cv1.setLayoutParams(cv1p);
-				cv1.setContentPadding(16,8,0,0);
-				cv1.setOnClickListener(v->{
-					KV("path",row.get("id"));
-					re_draw(cx);
-				});
-				cv1.setForeground(selectableItemBg(cx));
-				cv1.setOnLongClickListener(v1->{
-					new MaterialAlertDialogBuilder(this)
-						.setCancelable(false)
-						.setIcon(android.R.drawable.ic_dialog_alert)
-						.setTitle("Remove")
-						.setMessage("Do you want to delete this folder & all of their children?")
-						.setNegativeButton("Cancel",null)
-						.setPositiveButton("OK",(di,i)->{
-							DB.exe("delete from cat where id="+toInt(row.get("id"))+";");
-							re_draw(cx);
-						})
-						.show();
-					return false;
-				});
-				LinearLayout cl2=new LinearLayout(cx);
-				cl2.setOrientation(LinearLayout.HORIZONTAL);
-				ImageView ico1=new ImageView(cx);
-				ico1.setLayoutParams(new ViewGroup.LayoutParams(48,48));
-				ico1.setImageResource(R.drawable.folder);
-				TextView txt1=new TextView(cx);
-				LinearLayout.LayoutParams txt1p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,48);
-				txt1p.setMargins(24,0,0,0);
-				txt1.setLayoutParams(txt1p);
-				txt1.setTextSize(18);
-				txt1.setTextColor(0xFFCFCFCF);
-				txt1.setText(toStr(row.get("title")));
-				txt1.setGravity(Gravity.CENTER_VERTICAL);
-				cl2.addView(ico1);
-				cl2.addView(txt1);
-				cv1.addView(cl2);
-				cl1.addView(cv1,cv1p);
+				cl1.addView(new CardView(cx){{
+					setBackgroundColor(0xFF323232);
+					setLayoutParams(new LinearLayout.LayoutParams(-1,72){{
+						setMargins(0,8,0,0);
+					}});
+					setContentPadding(16,8,0,0);
+					setForeground(selectableItemBg(cx));
+					setOnClickListener(v1->{
+						KV("path",row.get("id"));
+						re_draw(cx);
+					});
+					setOnLongClickListener(v1->{
+						new MaterialAlertDialogBuilder(getContext())
+							.setCancelable(false)
+							.setIcon(android.R.drawable.ic_dialog_alert)
+							.setTitle("Remove")
+							.setMessage("Do you want to delete this folder & all of their children?")
+							.setNegativeButton("Cancel",null)
+							.setPositiveButton("OK",(di,i)->{
+								DB.exe("delete from cat where id="+toInt(row.get("id"))+";");
+								re_draw(cx);
+							})
+							.show();
+						return false;
+					});
+					addView(new LinearLayout(cx){{// horizontal row
+						addView(new AppCompatImageView(cx){{// icon
+							setLayoutParams(new ViewGroup.LayoutParams(48,48));
+							setImageResource(R.drawable.folder);
+						}});
+						addView(new AppCompatTextView(cx){{// text
+							setLayoutParams(new LinearLayout.LayoutParams(-1,48){{
+								setMargins(24,0,0,0);
+							}});
+							setTextSize(18);
+							setTextColor(0xFFCFCFCF);
+							setText(toStr(row.get("title")));
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+								setTextDirection(TEXT_DIRECTION_LTR);
+							setGravity(Gravity.CENTER_VERTICAL);
+						}});
+					}});
+				}});
 			}
-			View spacer=new View(cx);
-			spacer.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,800));
-			cl1.addView(spacer);
+			cl1.addView(new View(cx){{
+				setLayoutParams(new LinearLayout.LayoutParams(-1,800));
+			}});
 			sv2.addView(cl1);
 		}else toast("Empty !");
 		HorizontalScrollView sv1=findViewById(R.id.sv1);
@@ -293,18 +365,38 @@ public class start extends AppCompatActivity{
 	}
 
 	public Button top_path(HashMap<String,String> row){
-		int id=toInt(row.get("id"));
-		Button btn=new MaterialButton(this);
-		btn.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,56){{ setMargins(4,0,0,0); }});
-		btn.setPadding(12,12,12,12);
-		btn.setMinWidth(0);
-		btn.setMinimumWidth(0);
-		btn.setText(row.get("title"));
-		btn.setOnClickListener(v1->{
-			KV("path",toStr(id));
-			re_draw(this);
-		});
-		return btn;
+		return new MaterialButton(this){{
+			setLayoutParams(new LinearLayout.LayoutParams(-2,-1){{ setMargins(4,0,0,0); }});
+			setPadding(16,8,16,8);
+			setMinWidth(0);
+			setMinimumWidth(0);
+			setTextSize(18f);
+			setText(row.get("title"));
+			setOnClickListener(v1->{
+				KV("path",toStr(row.get("id")));
+				re_draw(getContext());
+			});
+		}};
+	}
+
+	public void center_it(ConstraintLayout cl,LinearLayout ll){
+		ConstraintSet cset=new ConstraintSet();
+		cset.clone(cl);
+		cset.centerHorizontally(ll.getId(),ConstraintSet.PARENT_ID);
+		cset.centerVertically(ll.getId(),ConstraintSet.PARENT_ID);
+		cset.applyTo(cl);
+	}
+
+	public void pop_bg_radius(LinearLayout ll){
+		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+			ll.setBackground(new GradientDrawable(){{
+				setShape(GradientDrawable.RECTANGLE);
+				setColor(0xFF424242);
+				setCornerRadius(24f);
+			}});
+		}else{
+			ViewCompat.setBackground(ll,new ColorDrawable(0xFF424242));
+		}
 	}
 
 }
