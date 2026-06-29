@@ -9,14 +9,13 @@ android {
 		applicationId = "co.bh.offlinepw"
 		minSdk = 14
 		targetSdk = 36
-		versionCode = 3
-		versionName = "0.3"
+		versionCode = 5
+		versionName = "0.5"
 	}
 	buildTypes {
 		release {
 			isMinifyEnabled = true
 			isShrinkResources = true
-			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" )
 			android.applicationVariants.all {
 				val variant = this
 				variant.outputs.all {

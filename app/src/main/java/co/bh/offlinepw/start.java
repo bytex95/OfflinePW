@@ -29,10 +29,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
@@ -273,7 +271,8 @@ public class start extends AppCompatActivity{
 	}
 
 	public String safe_sql(String str){
-		return str.replaceAll("[\\x00-\\x1F\\x22\\x27\\x7F]","");
+		//if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.KITKAT) return str.replaceAll("[\\p{Cc}\\p{Co}\\p{Cn}]","");
+		return str.replaceAll("[\\x00-\\x1F\\x7F-\\x9F\\x22\\x27]","");
 	}
 	public void toast(String txt){
 		Toast.makeText(this,txt,Toast.LENGTH_LONG).show();

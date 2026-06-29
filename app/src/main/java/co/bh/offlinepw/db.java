@@ -26,7 +26,6 @@ public class db extends SQLiteOpenHelper{
 		try{
 			db1 = this.getWritableDatabase();
 			Log.e("E","getWritableDatabase");
-			Log.e("E","foreign_keys");
 			mem.put("ready","1");
 			Log.e("E","ready=1");
 		}catch(Exception e){ Log.e("E","ready=1");mem.put("ready","1"); }
@@ -34,6 +33,7 @@ public class db extends SQLiteOpenHelper{
 
 	@Override public void onConfigure(SQLiteDatabase db){
 		super.onConfigure(db);
+		Log.e("E","foreign_keys");
 		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
 			db.setForeignKeyConstraintsEnabled(true);
 	}
@@ -49,9 +49,9 @@ public class db extends SQLiteOpenHelper{
 		Log.e("E","db@onCreate start");
 		try{
 			//db.execSQL("PRAGMA foreign_keys = ON;");
-			db.execSQL("CREATE TABLE IF NOT EXISTS `kv`( `k` TEXT NOT NULL, `v` TEXT NOT NULL );");
-			db.execSQL("CREATE TABLE IF NOT EXISTS `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
-			db.execSQL("CREATE TABLE IF NOT EXISTS `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
+			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL, `v` TEXT NOT NULL );");
+			db.execSQL("CREATE TABLE `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
+			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
 			db.execSQL("INSERT INTO kv(k,v) VALUES('ready','10');");
 		}catch(Exception e){e.printStackTrace();}
@@ -61,8 +61,8 @@ public class db extends SQLiteOpenHelper{
 	@Override public void onUpgrade(SQLiteDatabase db,int oldversion,int newversion){
 		Log.e("E","db@onUpgrade");
 		//db.execSQL("PRAGMA foreign_keys = ON;");
-		db.execSQL("DROP TABLE IF EXISTS `cat`;");
-		db.execSQL("DROP TABLE IF EXISTS `pw`;");
+		db.execSQL("DROP TABLE `cat`;");
+		db.execSQL("DROP TABLE `pw`;");
 		onCreate(db);
 	}
 
