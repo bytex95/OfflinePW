@@ -163,7 +163,7 @@ public class start extends AppCompatActivity{
 					}else alert("Passphrase should be more than 30 chars");
 				}else alert("Both are NOT equal");
 			});
-			alert("⚠️ Your password will not be stored in the app, So if you forget it, Recovery is impossible!!");
+			alert("⚠️ Your password will not be stored in the app\n\nSo if you forget it, Recovery is impossible!!");
 		}else{
 			btn_add.setOnClickListener(v1->{
 				ConstraintLayout ol_isset=new ConstraintLayout(this){{
