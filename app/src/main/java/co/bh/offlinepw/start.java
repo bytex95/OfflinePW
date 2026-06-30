@@ -1,5 +1,6 @@
 package co.bh.offlinepw;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -21,11 +22,14 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
+import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -36,6 +40,7 @@ import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -46,10 +51,12 @@ import java.util.regex.Pattern;
 public class start extends AppCompatActivity{
 
 	public db DB=null;
+	public String joke="hala-bia-inja_bia-inja__Bia-inja_Oonja-na";
 
 	@Override protected void onCreate(Bundle savedInstanceState){
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,WindowManager.LayoutParams.FLAG_SECURE);
 
 		DB=new db(this);
 		if(!DB.mem.containsKey("ok"))
@@ -67,9 +74,11 @@ public class start extends AppCompatActivity{
 					}catch(Exception ignored){
 						KV("ready","3");// is NOT success
 					}
-					if(!k.isEmpty())
+					if(!k.isEmpty()){
+						Log.e("E",k+": "+v);
 						if(!KV(k,v))
 							Log.e("E","Error while set mem["+k+"]");
+					}
 				}while(keys.moveToNext());
 				keys.close();
 			}else KV("ready","2");
@@ -78,95 +87,131 @@ public class start extends AppCompatActivity{
 			toast("error while load `kv`");
 
 		Button btn_add=findViewById(R.id.btn_add);
-		btn_add.setOnClickListener(v1->{
-			ViewGroup root=findViewById(android.R.id.content);
-			ConstraintLayout ol=new ConstraintLayout(this){{
+		KV("path","0");
+		String mjoke=KV("m_joke");
+
+		ViewGroup root=findViewById(android.R.id.content);
+		ConstraintLayout ol_first=new ConstraintLayout(this){{
+			setId(ViewCompat.generateViewId());
+			setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
+			setBackgroundColor(0xFF000000);
+			setClickable(true);
+		}};
+		AppCompatEditText inp_mkey1=new AppCompatEditText(this){{
+			setSingleLine(true);
+			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setHint("Enter Passphrase");
+		}};
+		AppCompatEditText inp_mkey2=new AppCompatEditText(this){{
+			setSingleLine(true);
+			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setHint("Repeat same");
+		}};
+		AppCompatButton btn_ok=new AppCompatButton(this){{
+			setText("OK");
+		}};
+		LinearLayout mkeyll=new LinearLayout(this){{
+			setId(ViewCompat.generateViewId());
+			setOrientation(LinearLayout.VERTICAL);
+			setPadding(32,32,32,32);
+			setLayoutParams(new LinearLayout.LayoutParams(-1,-2){{
+				setMargins(32,0,32,0);
+			}});
+			pop_bg_radius(this);
+			addView(inp_mkey1);
+			if(mjoke.isEmpty())
+				addView(inp_mkey2);
+			addView(new LinearLayout(getContext()){{
 				setId(ViewCompat.generateViewId());
-				setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
-				setBackgroundColor(0xDD000000);
-				setClickable(true);
-			}};
-			LinearLayout cl1=new LinearLayout(this){{
-				setId(ViewCompat.generateViewId());
-				setOrientation(LinearLayout.VERTICAL);
-				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
-					setMargins(16,16,16,16);
+				addView(btn_ok);
+				addView(new AppCompatButton(getContext()){{
+					setText("Cancel");
+					setOnClickListener(v1->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();});
 				}});
-				pop_bg_radius(this);
-			}};
-			EditText inp_folder=new AppCompatEditText(this){{
-				setSingleLine(true);
-				setHint("Enter Folder Name");
+			}});
+		}};
+		ol_first.addView(mkeyll);
+		center_it(ol_first,mkeyll);
+		root.addView(ol_first);
+
+		if(mjoke.isEmpty()){
+			btn_add.setVisibility(View.GONE);
+			btn_ok.setOnClickListener(v1->{
+				String mkey1_str=toStr(inp_mkey1.getText());
+				String mkey2_str=toStr(inp_mkey2.getText());
+				if(mkey1_str.equals(mkey2_str)){
+					if(mkey1_str.length()>29){
+						byte[] salt=new byte[16];
+						byte[] iv=new byte[16];
+						SecureRandom rnd=new SecureRandom();
+						rnd.nextBytes(salt);
+						String salt_str=Base64.encodeToString(salt,Base64.NO_WRAP);
+						KV("m_salt",salt_str);
+						DB.ins("kv",new String[]{"k","m_salt","v",salt_str});
+						rnd.nextBytes(iv);
+						String iv_str=Base64.encodeToString(iv,Base64.NO_WRAP);
+						KV("m_iv",iv_str);
+						DB.ins("kv",new String[]{"k","m_iv","v",iv_str});
+						Log.e("E","mkey1_str="+mkey1_str);
+						byte[] key=crypt.deriveKey(mkey1_str,salt);
+						Log.e("E","key="+key);
+						String Enc=crypt.enc(joke,key,iv);
+						Log.e("E","Enc="+Enc);
+						KV("m_joke",Enc);
+						if(!Enc.isEmpty() && DB.ins("kv",new String[]{"k","m_joke","v",Enc})>-1){
+							btn_add.setVisibility(View.VISIBLE);
+							alert("Now you can create new folders and write your passwords inside them.",(di,i)->{root.removeView(ol_first);},null);
+						}
+					}else alert("Passphrase should be more than 30 chars");
+				}else alert("Both are NOT equal");
+			});
+			alert("⚠️ Your password will not be stored in the app, So if you forget it, Recovery is impossible!!");
+		}else{
+			btn_add.setOnClickListener(v1->{
+				ConstraintLayout ol_isset=new ConstraintLayout(this){{
+					setId(ViewCompat.generateViewId());
+					setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
+					setBackgroundColor(0xDD000000);
+					setClickable(true);
+				}};
+				LinearLayout cl1=new LinearLayout(this){{
+					setId(ViewCompat.generateViewId());
+					setOrientation(LinearLayout.VERTICAL);
+					setPadding(32,32,32,32);
+					setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+						setMargins(16,16,16,16);
+					}});
+					pop_bg_radius(this);
+				}};
+				EditText inp_folder=new AppCompatEditText(this){{
+					setSingleLine(true);
+					setHint("Enter Folder Name");
 				/*if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
 					setBackground(new GradientDrawable(){{
 						setColor(Color.TRANSPARENT);
 						setStroke(1,0xFFA0A0A0);
 					}});
 				}*/
-			}};
-			cl1.addView(inp_folder);
-			cl1.addView(new LinearLayout(this){{
-				setId(ViewCompat.generateViewId());
-				addView(new AppCompatButton(getContext()){{
-					setText("OK");
-					setOnClickListener(v2->{
-						String name=inp_folder.getText().toString();
-						if(name.length()>2){
-							String curr=KV("path");
-							int exists=toInt(DB.se1("select id from cat where parent="+curr+" and title='"+safe_sql(name)+"';"));
-							if(exists==0){
-								if(DB.ins("cat",new String[]{"parent",curr,"title",name})){
-									root.removeView(ol);
-									re_draw(getContext());
-								}
-							}else alert("such Folder exists now!");
-						}else{
-							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
-								inp_folder.setBackground(new GradientDrawable(){{
-									setColor(Color.TRANSPARENT);
-									setStroke(5,Color.RED);
-								}});
-							}
-						}
-					});
-				}});
-				addView(new AppCompatButton(getContext()){{
-					setText("Cancel");
-					setOnClickListener(v2->root.removeView(ol));
-				}});
-			}});
-			LinearLayout cl2=new LinearLayout(this){{
-				setId(ViewCompat.generateViewId());
-				setOrientation(LinearLayout.VERTICAL);
-				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
-					setMargins(16,16,16,16);
-				}});
-				pop_bg_radius(this);
-				AppCompatEditText inp_card=new AppCompatEditText(getContext()){{
-					setSingleLine(true);
-					setHint("Enter Card Name");
 				}};
-				addView(inp_card);
-				addView(new LinearLayout(getContext()){{
+				cl1.addView(inp_folder);
+				cl1.addView(new LinearLayout(this){{
 					setId(ViewCompat.generateViewId());
 					addView(new AppCompatButton(getContext()){{
 						setText("OK");
 						setOnClickListener(v2->{
-							String name=inp_card.getText().toString();
+							String name=inp_folder.getText().toString();
 							if(name.length()>2){
 								String curr=KV("path");
-								int exists=toInt(DB.se1("select cat from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
+								int exists=toInt(DB.se1("select id from cat where parent="+curr+" and title='"+safe_sql(name)+"';"));
 								if(exists==0){
-									if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","hint",""})){
-										root.removeView(ol);
+									if(DB.ins("cat",new String[]{"parent",curr,"title",name})>-1){
+										root.removeView(ol_isset);
 										re_draw(getContext());
 									}
-								}else alert("this Card name exists now!");
+								}else alert("such Folder exists now!");
 							}else{
 								if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
-									inp_card.setBackground(new GradientDrawable(){{
+									inp_folder.setBackground(new GradientDrawable(){{
 										setColor(Color.TRANSPARENT);
 										setStroke(5,Color.RED);
 									}});
@@ -176,46 +221,103 @@ public class start extends AppCompatActivity{
 					}});
 					addView(new AppCompatButton(getContext()){{
 						setText("Cancel");
-						setOnClickListener(v2->root.removeView(ol));
+						setOnClickListener(v2->root.removeView(ol_isset));
 					}});
 				}});
-			}};
-			LinearLayout clr=new LinearLayout(this){{
-				setId(ViewCompat.generateViewId());
-				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
-					setMargins(16,16,16,16);
-				}});
-				pop_bg_radius(this);
-				addView(new AppCompatTextView(getContext()){{
-					setText("Create a");
-					setTextColor(0xFF808080);
-				}});
-				addView(new AppCompatRadioButton(getContext()){{
-					setText("Folder");
-					setTextColor(0xFFABABAB);
-					setOnClickListener(v2->{
-						ol.removeAllViews();
-						ol.addView(cl1);
-						center_it(ol,cl1);
-					});
-				}});
-				addView(new AppCompatRadioButton(getContext()){{
-					setText("Card");
-					setTextColor(0xFFABABAB);
-					setOnClickListener(v2->{
-						ol.removeAllViews();
-						ol.addView(cl2);
-						center_it(ol,cl2);
-					});
-				}});
-			}};
-			ol.addView(clr);
-			center_it(ol,clr);
-			root.addView(ol);
-		});
-		KV("path","0");
-		re_draw(this);
+				LinearLayout cl2=new LinearLayout(this){{
+					setId(ViewCompat.generateViewId());
+					setOrientation(LinearLayout.VERTICAL);
+					setPadding(32,32,32,32);
+					setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+						setMargins(16,16,16,16);
+					}});
+					pop_bg_radius(this);
+					AppCompatEditText inp_card=new AppCompatEditText(getContext()){{
+						setSingleLine(true);
+						setHint("Enter Card Name");
+					}};
+					addView(inp_card);
+					addView(new LinearLayout(getContext()){{
+						setId(ViewCompat.generateViewId());
+						addView(new AppCompatButton(getContext()){{
+							setText("OK");
+							setOnClickListener(v2->{
+								String name=inp_card.getText().toString();
+								if(name.length()>2){
+									String curr=KV("path");
+									int exists=toInt(DB.se1("select cat from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
+									if(exists==0){
+										if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","hint",""})>-1){
+											root.removeView(ol_isset);
+											re_draw(getContext());
+										}
+									}else alert("this Card name exists now!");
+								}else{
+									if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
+										inp_card.setBackground(new GradientDrawable(){{
+											setColor(Color.TRANSPARENT);
+											setStroke(5,Color.RED);
+										}});
+									}
+								}
+							});
+						}});
+						addView(new AppCompatButton(getContext()){{
+							setText("Cancel");
+							setOnClickListener(v2->root.removeView(ol_isset));
+						}});
+					}});
+				}};
+				LinearLayout clr=new LinearLayout(this){{
+					setId(ViewCompat.generateViewId());
+					setPadding(32,32,32,32);
+					setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+						setMargins(16,16,16,16);
+					}});
+					pop_bg_radius(this);
+					addView(new AppCompatTextView(getContext()){{
+						setText("Create a");
+						setTextColor(0xFF808080);
+					}});
+					addView(new AppCompatRadioButton(getContext()){{
+						setText("Folder");
+						setTextColor(0xFFABABAB);
+						setOnClickListener(v2->{
+							ol_isset.removeAllViews();
+							ol_isset.addView(cl1);
+							center_it(ol_isset,cl1);
+						});
+					}});
+					addView(new AppCompatRadioButton(getContext()){{
+						setText("Card");
+						setTextColor(0xFFABABAB);
+						setOnClickListener(v2->{
+							ol_isset.removeAllViews();
+							ol_isset.addView(cl2);
+							center_it(ol_isset,cl2);
+						});
+					}});
+				}};
+				ol_isset.addView(clr);
+				center_it(ol_isset,clr);
+				root.addView(ol_isset);
+			});
+			String msalt=KV("m_salt");
+			String miv=KV("m_iv");
+			btn_ok.setOnClickListener(v1->{
+				String mjoke_str=toStr(inp_mkey1.getText());
+				if(mjoke_str.length()>29){
+					byte[] salt=Base64.decode(msalt,Base64.DEFAULT);
+					byte[] iv=Base64.decode(miv,Base64.DEFAULT);
+					String Dec=crypt.dec(mjoke,crypt.deriveKey(mjoke_str,salt),iv);
+					if(Dec.equals(joke)){
+						root.removeView(ol_first);
+						re_draw(getApplicationContext());
+					}else alert("Passphrase is incorrect",(di,i)->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();},null);
+				}else alert("Passphrase should be more than 30 chars");
+			});
+			re_draw(this);
+		}
 	}
 
 	public Drawable selectableItemBg(Context cx){

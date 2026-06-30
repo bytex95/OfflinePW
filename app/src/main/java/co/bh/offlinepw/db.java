@@ -49,7 +49,7 @@ public class db extends SQLiteOpenHelper{
 		Log.e("E","db@onCreate start");
 		try{
 			//db.execSQL("PRAGMA foreign_keys = ON;");
-			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL, `v` TEXT NOT NULL );");
+			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL UNIQUE, `v` TEXT NOT NULL );");
 			db.execSQL("CREATE TABLE `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
 			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
@@ -82,7 +82,7 @@ public class db extends SQLiteOpenHelper{
 			}
 		}
 	}
-	public boolean ins(String table,String[] arr){
+	public int ins(String table,String[] arr){
 		if(arr.length%2==0){
 			ContentValues cv=new ContentValues();
 			for(int i=0;i<arr.length;i++){
@@ -98,14 +98,12 @@ public class db extends SQLiteOpenHelper{
 				}catch(Exception e){
 					try{
 						Thread.sleep(200);
-					}catch(InterruptedException ex){
-						Thread.currentThread().interrupt();
-					}
+					}catch(Exception ignored){}
 				}
 			}
-			return res!=-1;
+			return (int)res;
 		}
-		return false;
+		return -3;
 	}
 	public Cursor sel(String query){
 		Cursor res=null;

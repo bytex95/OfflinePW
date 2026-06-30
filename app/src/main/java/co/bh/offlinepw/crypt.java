@@ -1,30 +1,60 @@
 package co.bh.offlinepw;
 
+import android.os.Build;
 import android.util.Base64;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
+import java.security.Security;
+
+import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.spec.SecretKeySpec;
 
 
 public class crypt{
-	private static final String TRANSFORMATION="AES/CBC/PKCS5Padding";
-	private static final String CHARSET="UTF-8";
-	public static String Enc(String plainText,SecretKey key,IvParameterSpec iv){
+	static{
+		Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);
+		Security.addProvider(new BouncyCastleProvider());
+	}
+	public static String enc(String str,byte[] key,byte[] iv){
 		try{
-			Cipher cipher=Cipher.getInstance(TRANSFORMATION);
-			cipher.init(Cipher.ENCRYPT_MODE,key,iv);
-			byte[] encryptedBytes=cipher.doFinal(plainText.getBytes(CHARSET));
-			return Base64.encodeToString(encryptedBytes,Base64.DEFAULT);
+			SecretKeySpec keySpec=new SecretKeySpec(key, "Twofish");
+			IvParameterSpec ivSpec=new IvParameterSpec(iv);
+			Cipher cipher=Cipher.getInstance("Twofish/CBC/PKCS7Padding",BouncyCastleProvider.PROVIDER_NAME);
+			cipher.init(Cipher.ENCRYPT_MODE,keySpec,ivSpec);
+			byte[] byt=str.getBytes(Build.VERSION.SDK_INT>=Build.VERSION_CODES.KITKAT?StandardCharsets.UTF_8:Charset.forName("UTF-8"));
+			byte[] encryptedBytes=cipher.doFinal(byt);
+			return Base64.encodeToString(encryptedBytes,Base64.NO_WRAP);
 		}catch(Exception e){return "";}
 	}
-	public static String Dec(String cipherText,SecretKey key,IvParameterSpec iv){
+	public static String dec(String str,byte[] key,byte[] iv){
 		try{
-			Cipher cipher=Cipher.getInstance(TRANSFORMATION);
-			cipher.init(Cipher.DECRYPT_MODE,key,iv);
-			byte[] decodedBytes=Base64.decode(cipherText,Base64.DEFAULT);
+			SecretKeySpec keySpec=new SecretKeySpec(key, "Twofish");
+			IvParameterSpec ivSpec=new IvParameterSpec(iv);
+			Cipher cipher=Cipher.getInstance("Twofish/CBC/PKCS7Padding",BouncyCastleProvider.PROVIDER_NAME);
+			cipher.init(Cipher.DECRYPT_MODE,keySpec,ivSpec);
+			byte[] decodedBytes=Base64.decode(str,Base64.DEFAULT);
 			byte[] decryptedBytes=cipher.doFinal(decodedBytes);
-			return new String(decryptedBytes,CHARSET);
+			return new String(decryptedBytes,Build.VERSION.SDK_INT>=Build.VERSION_CODES.KITKAT?StandardCharsets.UTF_8:Charset.forName("UTF-8"));
 		}catch(Exception e){return "";}
+	}
+	public static byte[] deriveKey(String password,byte[] salt){
+		try{
+			return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(
+				new PBEKeySpec(password.toCharArray(),salt,13003,256)
+			).getEncoded();
+		}catch(Exception e){return new byte[]{};}
 	}
 }

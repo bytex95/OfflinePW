@@ -9,8 +9,9 @@ android {
 		applicationId = "co.bh.offlinepw"
 		minSdk = 14
 		targetSdk = 36
-		versionCode = 5
-		versionName = "0.5"
+		versionCode = 6
+		versionName = "0.6"
+		multiDexEnabled = true
 	}
 	buildTypes {
 		release {
@@ -35,4 +36,6 @@ dependencies {
 	implementation("androidx.appcompat:appcompat:1.6.1")
 	implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 	implementation("com.google.android.material:material:1.11.0")
+	implementation("org.bouncycastle:bcprov-jdk18on:1.84")
+	implementation("androidx.multidex:multidex:2.0.1")
 }
