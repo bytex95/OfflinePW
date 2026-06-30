@@ -97,12 +97,12 @@ public class start extends AppCompatActivity{
 		}};
 		AppCompatEditText inp_mkey1=new AppCompatEditText(this){{
 			setSingleLine(true);
-			//setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
 			setHint("Enter Passphrase");
 		}};
 		AppCompatEditText inp_mkey2=new AppCompatEditText(this){{
 			setSingleLine(true);
-			//setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
 			setHint("Repeat same");
 		}};
 		AppCompatButton btn_ok=new AppCompatButton(this){{
@@ -150,11 +150,8 @@ public class start extends AppCompatActivity{
 						String iv_str=Base64.encodeToString(iv,Base64.NO_WRAP);
 						KV("m_iv",iv_str);
 						DB.ins("kv",new String[]{"k","m_iv","v",iv_str});
-						Log.e("E","mkey1_str="+mkey1_str);
 						byte[] key=crypt.deriveKey(mkey1_str,salt);
-						Log.e("E","key="+key);
 						String Enc=crypt.enc(joke,key,iv);
-						Log.e("E","Enc="+Enc);
 						KV("m_joke",Enc);
 						if(!Enc.isEmpty() && DB.ins("kv",new String[]{"k","m_joke","v",Enc})>-1){
 							btn_add.setVisibility(View.VISIBLE);
