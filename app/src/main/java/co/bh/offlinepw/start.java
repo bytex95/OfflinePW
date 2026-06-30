@@ -74,11 +74,9 @@ public class start extends AppCompatActivity{
 					}catch(Exception ignored){
 						KV("ready","3");// is NOT success
 					}
-					if(!k.isEmpty()){
-						Log.e("E",k+": "+v);
+					if(!k.isEmpty())
 						if(!KV(k,v))
 							Log.e("E","Error while set mem["+k+"]");
-					}
 				}while(keys.moveToNext());
 				keys.close();
 			}else KV("ready","2");
@@ -152,11 +150,8 @@ public class start extends AppCompatActivity{
 						String iv_str=Base64.encodeToString(iv,Base64.NO_WRAP);
 						KV("m_iv",iv_str);
 						DB.ins("kv",new String[]{"k","m_iv","v",iv_str});
-						Log.e("E","mkey1_str="+mkey1_str);
 						byte[] key=crypt.deriveKey(mkey1_str,salt);
-						Log.e("E","key="+key);
 						String Enc=crypt.enc(joke,key,iv);
-						Log.e("E","Enc="+Enc);
 						KV("m_joke",Enc);
 						if(!Enc.isEmpty() && DB.ins("kv",new String[]{"k","m_joke","v",Enc})>-1){
 							btn_add.setVisibility(View.VISIBLE);

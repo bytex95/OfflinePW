@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-dontwarn org.bouncycastle.**
+-keep class org.bouncycastle.jce.provider.BouncyCastleProvider
+-keep class org.bouncycastle.crypto.engines.TwofishEngine
+-keepclassmembers class org.bouncycastle.jce.provider.BouncyCastleProvider
