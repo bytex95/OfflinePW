@@ -21,7 +21,7 @@ public class db extends SQLiteOpenHelper{
 	}};
 
 	public db(Context cxt){
-		super(cxt,"db1.db",null,1);
+		super(cxt,"db1.db",null,2);
 		Log.e("E","create class");
 		try{
 			db1 = this.getWritableDatabase();
@@ -58,7 +58,7 @@ public class db extends SQLiteOpenHelper{
 		Log.e("E","db@onCreate end");
 	}
 
-	@Override public void onUpgrade(SQLiteDatabase db,int oldversion,int newversion){
+	@Override public void onUpgrade(SQLiteDatabase db,int Old,int New){
 		Log.e("E","db@onUpgrade");
 		//db.execSQL("PRAGMA foreign_keys = ON;");
 		db.execSQL("DROP TABLE `cat`;");
@@ -76,9 +76,7 @@ public class db extends SQLiteOpenHelper{
 			}catch(Exception e){// SQLiteDatabase.SQLITE_BUSY || SQLiteDatabase.SQLITE_LOCKED
 				try{
 					Thread.sleep(200);
-				}catch(InterruptedException ex){
-					Thread.currentThread().interrupt();
-				}
+				}catch(Exception ignored){}
 			}
 		}
 	}
@@ -137,7 +135,7 @@ public class db extends SQLiteOpenHelper{
 		if(res!=null){
 			if(res.getCount()>0){
 				res.moveToFirst();
-				int rows=(int)res.getColumnCount();
+				int rows=res.getColumnCount();
 				for(int i=0; i<rows; i++){
 					String k="",v="";
 					try{

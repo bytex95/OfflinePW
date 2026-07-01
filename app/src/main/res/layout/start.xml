@@ -48,6 +48,7 @@
 		android:layout_height="56dp"
 		android:textSize="32sp"
 		android:text="+"
+		android:gravity="center_vertical|center_horizontal"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintRight_toRightOf="parent"
 		/>
