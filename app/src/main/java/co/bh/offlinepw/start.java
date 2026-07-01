@@ -173,6 +173,7 @@ public class start extends AppCompatActivity{
 						String Enc=crypt.enc(joke,key,iv);
 						KV("m_joke",Enc);
 						if(!Enc.isEmpty() && DB.ins("kv",new String[]{"k","m_joke","v",Enc})>-1){
+							KV("m_key",mkey1_str);
 							btn_add.setVisibility(View.VISIBLE);
 							root.removeView(ol_first);
 							alert("Now you can create new folders and write your passwords inside them");
@@ -536,14 +537,14 @@ public class start extends AppCompatActivity{
 						AppCompatButton btn_ok=new AppCompatButton(getContext()){{
 							setText("OK");
 							setOnClickListener(v2->{
+								ContentValues cv=new ContentValues();
 								String title=toStr(card_title.getText());
+								cv.put("title",title);
 								String pw=toStr(card_pw.getText());
 								String pw_enc=crypt.enc(pw,KV("m_key"),KV("m_salt"),KV("m_iv"));
+								cv.put("pw",pw_enc);
 								String hint=toStr(card_hint.getText());
 								String hint_enc=crypt.enc(hint,KV("m_key"),KV("m_salt"),KV("m_iv"));
-								ContentValues cv=new ContentValues();
-								cv.put("title",title);
-								cv.put("pw",pw_enc);
 								cv.put("hint",hint_enc);
 								String rid=toStr(row.get("rowid"));
 								if(DB.upd("pw",cv,"rowid=?",new String[]{rid})>-1){
