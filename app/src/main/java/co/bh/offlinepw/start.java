@@ -1,5 +1,6 @@
 package co.bh.offlinepw;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -12,6 +13,9 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.database.Cursor;
@@ -27,6 +31,7 @@ import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -59,6 +64,18 @@ public class start extends AppCompatActivity{
 		setContentView(R.layout.start);
 		getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,WindowManager.LayoutParams.FLAG_SECURE);
 		root=findViewById(android.R.id.content);
+
+		getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
+			@Override public void handleOnBackPressed(){
+				String curr=KV("path");
+				if(curr.equals("0")){
+					alert("Exit app ?",(di,i)->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();},(di,i)->{});
+				}else{
+					KV("path",DB.se1("select parent from cat where id="+curr+";"));
+					re_draw();
+				}
+			}
+		});
 
 		DB=new db(this);
 		if(!DB.mem.containsKey("ok"))
@@ -168,12 +185,13 @@ public class start extends AppCompatActivity{
 			String msalt=KV("m_salt");
 			String miv=KV("m_iv");
 			btn_ok.setOnClickListener(v1->{
-				String mjoke_str=toStr(inp_mkey1.getText());
-				if(mjoke_str.length()>29){
+				String login_str=toStr(inp_mkey1.getText());
+				if(login_str.length()>29){
 					byte[] salt=Base64.decode(msalt,Base64.DEFAULT);
 					byte[] iv=Base64.decode(miv,Base64.DEFAULT);
-					String Dec=crypt.dec(mjoke,crypt.deriveKey(mjoke_str,salt),iv);
+					String Dec=crypt.dec(mjoke,crypt.deriveKey(login_str,salt),iv);
 					if(Dec.equals(joke)){
+						KV("m_key",login_str);
 						root.removeView(ol_first);
 						re_draw();
 					}else alert("Passphrase is incorrect",(di,i)->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();},null);
@@ -449,7 +467,7 @@ public class start extends AppCompatActivity{
 				}});
 			}
 		}
-		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,cat,title from pw where cat="+curr+";");
+		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,title,pw,hint from pw where cat="+curr+";");
 		if(!cards.isEmpty()){
 			have_any_record=true;
 			if(cl1==null)
@@ -479,6 +497,27 @@ public class start extends AppCompatActivity{
 							setSingleLine(true);
 							setTextColor(0xFFBABABA);
 							setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+							String txt=toStr(row.get("pw"));
+							if(txt.length()>0)
+								setText(crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
+							setCompoundDrawablesWithIntrinsicBounds(0, 0,R.drawable.copy,0);
+							setOnTouchListener((v,event)->{
+								if(event.getAction()==MotionEvent.ACTION_UP){
+									if (this.getCompoundDrawables()[2]!=null) {// 0:left 1:top 2:right 3:bottom
+										if(event.getRawX()>(this.getRight()-this.getCompoundDrawables()[2].getBounds().width())){
+											v.performClick();
+											ClipboardManager clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+											ClipData clip=ClipData.newPlainText("text",this.getText().toString());
+											if(clipboard!=null){
+												clipboard.setPrimaryClip(clip);
+												Toast.makeText(start.this,"Copied to clipboard !",Toast.LENGTH_SHORT).show();
+											}
+											return true;
+										}
+									}
+								}
+								return false;
+							});
 						}};
 						AppCompatEditText card_hint=new AppCompatEditText(getContext()){{
 							setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
@@ -489,11 +528,29 @@ public class start extends AppCompatActivity{
 							setMinLines(8);
 							setMaxLines(16);
 							setVerticalScrollBarEnabled(true);
-							setMovementMethod(ScrollingMovementMethod.getInstance());
+							//setMovementMethod(ScrollingMovementMethod.getInstance());
+							String txt=toStr(row.get("hint"));
+							if(txt.length()>0)
+								setText(crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
 						}};
 						AppCompatButton btn_ok=new AppCompatButton(getContext()){{
 							setText("OK");
-							setOnClickListener(v2->{ root.removeView(ol_card); });
+							setOnClickListener(v2->{
+								String title=toStr(card_title.getText());
+								String pw=toStr(card_pw.getText());
+								String pw_enc=crypt.enc(pw,KV("m_key"),KV("m_salt"),KV("m_iv"));
+								String hint=toStr(card_hint.getText());
+								String hint_enc=crypt.enc(hint,KV("m_key"),KV("m_salt"),KV("m_iv"));
+								ContentValues cv=new ContentValues();
+								cv.put("title",title);
+								cv.put("pw",pw_enc);
+								cv.put("hint",hint_enc);
+								String rid=toStr(row.get("rowid"));
+								if(DB.upd("pw",cv,"rowid=?",new String[]{rid})>-1){
+									root.removeView(ol_card);
+									re_draw();
+								}else toast("Error");
+							});
 						}};
 						LinearLayout cardll=new LinearLayout(getContext()){{
 							setId(ViewCompat.generateViewId());

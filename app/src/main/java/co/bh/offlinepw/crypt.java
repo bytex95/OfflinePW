@@ -50,4 +50,24 @@ public class crypt{
 			).getEncoded();
 		}catch(Exception e){return new byte[]{};}
 	}
+	public static String enc(String str,String key,String salt,String iv){
+		return crypt.enc(
+			str,
+			crypt.deriveKey(
+				key,
+				Base64.decode(salt,Base64.DEFAULT)
+			),
+			Base64.decode(iv,Base64.DEFAULT)
+		);
+	}
+	public static String dec(String str,String key,String salt,String iv){
+		return crypt.dec(
+			str,
+			crypt.deriveKey(
+				key,
+				Base64.decode(salt,Base64.DEFAULT)
+			),
+			Base64.decode(iv,Base64.DEFAULT)
+		);
+	}
 }

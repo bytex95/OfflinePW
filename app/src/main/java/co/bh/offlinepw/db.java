@@ -103,6 +103,13 @@ public class db extends SQLiteOpenHelper{
 		}
 		return -3;
 	}
+	public int upd(String table,ContentValues cv,String where,String[] wArgs){
+		try{
+			return db1.update(table,cv,where,wArgs);
+		}catch(Exception e){
+			return -2;
+		}
+	}
 	public Cursor sel(String query){
 		Cursor res=null;
 		try{
