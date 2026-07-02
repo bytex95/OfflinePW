@@ -6,6 +6,7 @@ build/
 release/
 
 *.iml
+*.jks
 .DS_Store
 .externalNativeBuild
 .cxx
