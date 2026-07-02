@@ -12,7 +12,7 @@ OfflinePW is a lightweight, ultra-secure, and privacy-focused password managemen
 * **🪚️ Military-Grade Encryption:** Implements **TwoFish-256** encryption algo - offering robust security that are even stronger than AES.
 * **🔧 Zero-Knowledge Architecture:** The application **never** stores your master password or encryption key anywhere.
 * **⛏️ Heavy-Duty Key Derivation:** Uses **PBKDF2 with HMAC-SHA256 and 13,000+ iterations** to derive encryption keys, making brute-force attacks computationally unfeasible.
-* **🪶 Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just ~4 MB**.
+* **⚡️ Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just ~4 MB**.
 * **🔪 Maximum Backward Compatibility:** Fully compatible all the way back to **Android 4.0+ (Min SDK 14)** up to the latest Android versions.
 * **📂 Structured Organization:** Manage your credentials effortlessly with a familiar, intuitive **file-and-folder directory system**.
 * **📸 Screenshot Protection:** Built-in security layers automatically block system screenshots and video recordings inside the app to prevent shoulder-surfing.
@@ -31,9 +31,9 @@ OfflinePW is built on a "**Trust No One**" model. Your master password is the so
 
 ## 📸 Screenshots
 
-| Folder Management | Secure Entry View |
-| :-: | :-: |
-| ![OfflinePW_3](/uploads/a6d0cb4be05f572f7b707081fd0a4f87/OfflinePW_3.png){width=320 height=600} | ![OfflinePW_4](/uploads/c93be4033437c6e42275c0363c652525/OfflinePW_4.png){width=320 height=600} |
+|                         Folder Management                         |                        Secure Entry View                         |
+|:-----------------------------------------------------------------:|:----------------------------------------------------------------:|
+| ![screenshot_3](README.src/OfflinePW_3.png){width=420 height=788} | ![screenshot_4](README.src/OfflinePW_4.png){width=420 height=788} |
 
 ---
 
