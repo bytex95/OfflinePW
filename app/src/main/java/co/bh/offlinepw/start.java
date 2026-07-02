@@ -578,8 +578,8 @@ public class start extends AppCompatActivity{
 						alert(
 							"Do you want to delete this Card?",
 							(di,i)->{
-								//DB.exe("delete from cat where id="+toInt(row.get("rowid"))+";");
-								//re_draw();
+								DB.exe("delete from pw where rowid="+toInt(row.get("rowid"))+";");
+								re_draw();
 							},
 							(di,i)->{}
 						);
