@@ -20,7 +20,7 @@ OfflinePW is a lightweight, ultra-secure, and privacy-focused password managemen
 ---
 
 ## ⬇️ Download
-* From [releases page](/cyru55/OfflinePW/-/releases)
+* From [releases page](../../releases)
 
 ---
 
