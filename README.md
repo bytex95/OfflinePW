@@ -1,5 +1,5 @@
 # 🔐 OfflinePW
- Ultra-Secure Password Manager [Android]
+Military-Grade Password Manager [Android]
 -
 
 OfflinePW is a lightweight, ultra-secure, and privacy-focused password management application for Android. It combines industrial-grade encryption with an intuitive, minimalist user interface to give you complete control over your digital credentials without bloat.
@@ -9,13 +9,18 @@ OfflinePW is a lightweight, ultra-secure, and privacy-focused password managemen
 ## 🧨 Features
 
 * **🪓️ 100% Offline:** The application do not use any permission!
+* **📂 Structured Organization:** Manage your credentials effortlessly with a familiar, intuitive **file-and-folder directory system**.
+* **⚡️ Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just ~4 MB**.
+* **🔪 Maximum Backward Compatibility:** Fully compatible all the way back to **Android 4.0+ (Min SDK 14)** up to the latest Android versions.
 * **🪚️ Military-Grade Encryption:** Implements **TwoFish-256** encryption algo - offering robust security that are even stronger than AES.
 * **🔧 Zero-Knowledge Architecture:** The application **never** stores your master password or encryption key anywhere.
 * **⛏️ Heavy-Duty Key Derivation:** Uses **PBKDF2 with HMAC-SHA256 and 13,000+ iterations** to derive encryption keys, making brute-force attacks computationally unfeasible.
-* **⚡️ Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just ~4 MB**.
-* **🔪 Maximum Backward Compatibility:** Fully compatible all the way back to **Android 4.0+ (Min SDK 14)** up to the latest Android versions.
-* **📂 Structured Organization:** Manage your credentials effortlessly with a familiar, intuitive **file-and-folder directory system**.
 * **📸 Screenshot Protection:** Built-in security layers automatically block system screenshots and video recordings inside the app to prevent shoulder-surfing.
+
+---
+
+## ⬇️ Download
+* From [releases page](./releases)
 
 ---
 
