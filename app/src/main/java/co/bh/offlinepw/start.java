@@ -18,14 +18,22 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.Layout;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.URLSpan;
+import android.text.util.Linkify;
 import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
@@ -117,11 +125,15 @@ public class start extends AppCompatActivity{
 			setSingleLine(true);
 			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
 			setHint("Enter Passphrase");
+			setHintTextColor(0xFF889988);
+			setTextColor(0xFFCCBBBB);
 		}};
 		AppCompatEditText inp_mkey2=new AppCompatEditText(this){{
 			setSingleLine(true);
 			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
 			setHint("Repeat same");
+			setHintTextColor(0xFF889988);
+			setTextColor(0xFFCCBBBB);
 		}};
 		AppCompatButton btn_ok=new AppCompatButton(this){{
 			setText("OK");
@@ -219,6 +231,8 @@ public class start extends AppCompatActivity{
 			EditText inp_folder=new AppCompatEditText(this){{
 				setSingleLine(true);
 				setHint("Enter Folder Name");
+				setHintTextColor(0xFF889988);
+				setTextColor(0xFFCCBBBB);
 				/*if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
 					setBackground(new GradientDrawable(){{
 						setColor(Color.TRANSPARENT);
@@ -268,6 +282,8 @@ public class start extends AppCompatActivity{
 				AppCompatEditText inp_card=new AppCompatEditText(getContext()){{
 					setSingleLine(true);
 					setHint("Enter Card Name");
+					setHintTextColor(0xFF889988);
+					setTextColor(0xFFCCBBBB);
 				}};
 				addView(inp_card);
 				addView(new LinearLayout(getContext()){{
@@ -503,7 +519,7 @@ public class start extends AppCompatActivity{
 							setCompoundDrawablesWithIntrinsicBounds(0, 0,R.drawable.copy,0);
 							setOnTouchListener((v,event)->{
 								if(event.getAction()==MotionEvent.ACTION_UP){
-									if (this.getCompoundDrawables()[2]!=null) {// 0:left 1:top 2:right 3:bottom
+									if(this.getCompoundDrawables()[2]!=null){// 0:left 1:top 2:right 3:bottom
 										if(event.getRawX()>(this.getRight()-this.getCompoundDrawables()[2].getBounds().width())){
 											v.performClick();
 											ClipboardManager clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
@@ -522,7 +538,7 @@ public class start extends AppCompatActivity{
 						AppCompatEditText card_hint=new AppCompatEditText(getContext()){{
 							setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
 							setTextColor(0xFFBABABA);
-							setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+							setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 							setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
 							setLines(12);
 							setMinLines(8);
@@ -530,8 +546,40 @@ public class start extends AppCompatActivity{
 							setVerticalScrollBarEnabled(true);
 							//setMovementMethod(ScrollingMovementMethod.getInstance());
 							String txt=toStr(row.get("hint"));
-							if(txt.length()>0)
-								setText(crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
+							if(txt.length()>0){
+								String hint=crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv"));
+								SpannableString spn=new SpannableString(hint);
+								//setText(spn);
+								Linkify.addLinks(spn,Linkify.WEB_URLS);
+								for(URLSpan span: spn.getSpans(0, hint.length(), URLSpan.class))
+									spn.setSpan(new ForegroundColorSpan(0xFFAAAAFF),spn.getSpanStart(span),spn.getSpanEnd(span),Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+								setText(spn);
+								setOnTouchListener((v,ev)->{
+									if(ev.getAction()==MotionEvent.ACTION_UP){
+										v.performClick();
+										AppCompatEditText et = (AppCompatEditText)v;
+										int offset = et.getOffsetForPosition(ev.getX(),ev.getY());
+										Layout layout = et.getLayout();
+										if(layout==null) return false;
+										int line = layout.getLineForOffset(offset);
+										Log.e("__E","Line: "+line);
+										int l_start = layout.getLineStart(line);
+										int l_end = layout.getLineEnd(line);
+										String text = et.getText().subSequence(l_start, l_end).toString();
+										Log.e("__E","text: "+text);
+										Matcher m2 = Pattern.compile("(https?://\\S+)").matcher(text);
+										if(m2.find()){
+											Log.e("__E","url: "+m2.group(1));
+											alert("Open in browser ?",
+												(di,i)->{getContext().startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(m2.group(1))));},
+												(di,i)->{}
+											);
+										}
+									}
+									return false;
+								});
+								//setOnClickListener(View::performClick);
+							}
 						}};
 						AppCompatButton btn_ok=new AppCompatButton(getContext()){{
 							setText("OK");
