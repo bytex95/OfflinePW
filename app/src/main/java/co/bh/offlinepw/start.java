@@ -443,7 +443,7 @@ public class start extends AppCompatActivity{
 			for(HashMap<String,String> row:folders){
 				cl1.addView(new CardView(start.this){{
 					setBackgroundColor(0xFF323232);
-					setLayoutParams(new LinearLayout.LayoutParams(-1,72){{
+					setLayoutParams(new LinearLayout.LayoutParams(-1,-2){{
 						setMargins(0,8,0,0);
 					}});
 					setContentPadding(16,0,0,0);
@@ -466,16 +466,18 @@ public class start extends AppCompatActivity{
 					addView(new LinearLayout(getContext()){{// horizontal row
 						setGravity(Gravity.CENTER_VERTICAL);
 						addView(new AppCompatImageView(getContext()){{// icon
-							setLayoutParams(new ViewGroup.LayoutParams(48,48));
+							int icon_size=(int)(44*getResources().getDisplayMetrics().density);
+							setLayoutParams(new ViewGroup.LayoutParams(icon_size,icon_size));
 							setImageResource(R.drawable.folder);
 						}});
 						addView(new AppCompatTextView(getContext()){{// text
-							setLayoutParams(new LinearLayout.LayoutParams(-1,48){{
+							setLayoutParams(new LinearLayout.LayoutParams(-1,-1){{
 								setMargins(24,0,0,0);
 							}});
 							setTextSize(18);
 							setTextColor(0xFFCFCFCF);
 							setText(toStr(row.get("title")));
+							setGravity(Gravity.CENTER_VERTICAL);
 							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
 								setTextDirection(TEXT_DIRECTION_LTR);
 						}});
@@ -491,7 +493,7 @@ public class start extends AppCompatActivity{
 			for(HashMap<String,String> row:cards){
 				cl1.addView(new CardView(start.this){{
 					setBackgroundColor(0xFF363636);
-					setLayoutParams(new LinearLayout.LayoutParams(-1,72){{
+					setLayoutParams(new LinearLayout.LayoutParams(-1,-2){{
 						setMargins(0,8,0,0);
 					}});
 					setContentPadding(16,0,0,0);
@@ -608,11 +610,11 @@ public class start extends AppCompatActivity{
 								setMargins(32,0,32,0);
 							}});
 							pop_bg_radius(this);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF101010);setText("Title:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Title:"); }});
 							addView(card_title);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF101010);setText("Password:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Password:"); }});
 							addView(card_pw);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF101010);setText("Hint:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Hint:"); }});
 							addView(card_hint);
 							addView(new LinearLayout(getContext()){{
 								addView(btn_ok);
@@ -635,16 +637,18 @@ public class start extends AppCompatActivity{
 					});
 					addView(new LinearLayout(getContext()){{// horizontal row
 						addView(new AppCompatImageView(getContext()){{// icon
-							setLayoutParams(new ViewGroup.LayoutParams(48,48));
+							int icon_size=(int)(44*getResources().getDisplayMetrics().density);
+							setLayoutParams(new ViewGroup.LayoutParams(icon_size,icon_size));
 							setImageResource(R.drawable.card);
 						}});
 						addView(new AppCompatTextView(getContext()){{// text
-							setLayoutParams(new LinearLayout.LayoutParams(-1,48){{
+							setLayoutParams(new LinearLayout.LayoutParams(-1,-1){{
 								setMargins(24,0,0,0);
 							}});
 							setTextSize(18);
 							setTextColor(0xFFCFCFCF);
 							setText(toStr(row.get("title")));
+							setGravity(Gravity.CENTER_VERTICAL);
 							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
 								setTextDirection(TEXT_DIRECTION_LTR);
 							setGravity(Gravity.CENTER_VERTICAL);
@@ -665,7 +669,7 @@ public class start extends AppCompatActivity{
 		LinearLayout ll=new LinearLayout(start.this);
 		ll.setOrientation(LinearLayout.HORIZONTAL);
 		if(curr.equals("0")){
-			ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
+			ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title"," \uD83C\uDFE0 "); }}));
 		}else{
 			ArrayList<HashMap<String,String>> list=new ArrayList<>();
 			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){// android 6+
@@ -684,7 +688,7 @@ public class start extends AppCompatActivity{
 			}
 			Collections.reverse(list);
 			if(!list.isEmpty()){
-				ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title","\uD83C\uDFE0"); }}));
+				ll.addView(top_path(new HashMap<String,String>(){{ put("id","0");put("title"," \uD83C\uDFE0 "); }}));
 				for(HashMap<String,String> row:list){
 					ll.addView(top_path(row));
 				}
