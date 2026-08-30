@@ -21,13 +21,13 @@ public class db extends SQLiteOpenHelper{
 	}};
 
 	public db(Context cxt){
-		super(cxt,"db1.db",null,2);
+		super(cxt,"db1.db",null,3);
 		Log.e("E","create class");
 		try{
 			db1 = this.getWritableDatabase();
 			Log.e("E","getWritableDatabase");
-			mem.put("ready","1");
-			Log.e("E","ready=1");
+			mem.put("ready","2");
+			Log.e("E","ready=2");
 		}catch(Exception e){ Log.e("E","ready=1");mem.put("ready","1"); }
 	}
 
@@ -51,7 +51,7 @@ public class db extends SQLiteOpenHelper{
 			//db.execSQL("PRAGMA foreign_keys = ON;");
 			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL UNIQUE, `v` TEXT NOT NULL );");
 			db.execSQL("CREATE TABLE `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
-			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
+			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
 			db.execSQL("INSERT INTO kv(k,v) VALUES('ready','10');");
 		}catch(Exception e){e.printStackTrace();}
@@ -60,9 +60,9 @@ public class db extends SQLiteOpenHelper{
 
 	@Override public void onUpgrade(SQLiteDatabase db,int Old,int New){
 		Log.e("E","db@onUpgrade");
-		//db.execSQL("PRAGMA foreign_keys = ON;");
-		db.execSQL("DROP TABLE `cat`;");
-		db.execSQL("DROP TABLE `pw`;");
+		if(Old==2&&New==3){
+			db.execSQL("ALTER TABLE `pw` ADD COLUMN `totp` TEXT NOT NULL DEFAULT '';");
+		}
 		onCreate(db);
 	}
 

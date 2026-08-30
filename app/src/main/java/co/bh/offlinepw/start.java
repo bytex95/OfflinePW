@@ -19,14 +19,19 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.text.Layout;
 import android.text.Spannable;
@@ -55,6 +60,12 @@ import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import org.bouncycastle.crypto.digests.SHA1Digest;
+import org.bouncycastle.crypto.macs.HMac;
+import org.bouncycastle.crypto.params.KeyParameter;
+import org.bouncycastle.util.encoders.Base32;
+
+import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,7 +77,9 @@ import java.util.regex.Pattern;
 public class start extends AppCompatActivity{
 
 	public db DB=null;
+	public Handler H=null;
 	public ViewGroup root;
+	public ClipboardManager clipboard=null;
 	public boolean prevent_back=false;
 	public String joke="hala-bia-inja_bia-inja__Bia-inja_Oonja-na";
 
@@ -103,14 +116,14 @@ public class start extends AppCompatActivity{
 						k=keys.getString(0);
 						v=keys.getString(1);
 					}catch(Exception ignored){
-						KV("ready","3");// is NOT success
+						KV("ready","6");// is NOT success
 					}
 					if(!k.isEmpty())
 						if(!KV(k,v))
 							Log.e("E","Error while set mem["+k+"]");
 				}while(keys.moveToNext());
 				keys.close();
-			}else KV("ready","2");
+			}else KV("ready","4");
 		}else toast("Error: !`db`");
 		if(toInt(KV("ready"))<10)
 			toast("error while load `kv`");
@@ -118,6 +131,8 @@ public class start extends AppCompatActivity{
 		Button btn_add=findViewById(R.id.btn_add);
 		KV("path","0");
 		String mjoke=KV("m_joke");
+
+		H=new Handler(Looper.getMainLooper());
 
 		ConstraintLayout ol_first=new ConstraintLayout(this){{
 			setId(ViewCompat.generateViewId());
@@ -317,7 +332,7 @@ public class start extends AppCompatActivity{
 								String curr=KV("path");
 								int exists=toInt(DB.se1("select 1 from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
 								if(exists==0){
-									if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","hint",""})>-1){
+									if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","totp","","hint",""})>-1){
 										prevent_back=false;
 										root.removeView(ol_isset);
 										re_draw();
@@ -439,6 +454,16 @@ public class start extends AppCompatActivity{
 	public void toast(String txt){
 		Toast.makeText(this,txt,Toast.LENGTH_LONG).show();
 	}
+	public void copy_to_clipboard(String str,String toast_str){
+		if(clipboard==null)
+			clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+		if(clipboard!=null){
+			ClipData clip=ClipData.newPlainText("text",str);
+			clipboard.setPrimaryClip(clip);
+			if(!toast_str.isEmpty())
+				Toast.makeText(start.this,toast_str,Toast.LENGTH_SHORT).show();
+		}
+	}
 
 	public void alert(String txt){ alert(txt,null,null); }
 	public void alert(String txt,DialogInterface.OnClickListener ok,DialogInterface.OnClickListener cl){
@@ -511,7 +536,7 @@ public class start extends AppCompatActivity{
 				}});
 			}
 		}
-		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,title,pw,hint from pw where cat="+curr+";");
+		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,title,pw,totp,hint from pw where cat="+curr+";");
 		if(!cards.isEmpty()){
 			have_any_record=true;
 			if(cl1==null)
@@ -535,6 +560,7 @@ public class start extends AppCompatActivity{
 						AppCompatEditText card_title=new AppCompatEditText(getContext()){{
 							setSingleLine(true);
 							setTextColor(0xFFBABABA);
+							setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 							setText(toStr(row.get("title")));
 						}};
 						AppCompatEditText card_pw=new AppCompatEditText(getContext()){{
@@ -547,23 +573,79 @@ public class start extends AppCompatActivity{
 							if(txt.length()>0)
 								setText(crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
 							setCompoundDrawablesWithIntrinsicBounds(0, 0,R.drawable.copy,0);
-							setOnTouchListener((v,event)->{
+							setOnTouchListener((v2,event)->{
 								if(event.getAction()==MotionEvent.ACTION_UP){
 									if(this.getCompoundDrawables()[2]!=null){// 0:left 1:top 2:right 3:bottom
 										if(event.getRawX()>(this.getRight()-this.getCompoundDrawables()[2].getBounds().width())){
-											v.performClick();
-											ClipboardManager clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
-											ClipData clip=ClipData.newPlainText("text",this.getText().toString());
-											if(clipboard!=null){
-												clipboard.setPrimaryClip(clip);
-												Toast.makeText(start.this,"Copied to clipboard !",Toast.LENGTH_SHORT).show();
-											}
+											v2.performClick();
+											copy_to_clipboard(this.getText().toString(),"Copied to clipboard !");
 											return true;
 										}
 									}
 								}
 								return false;
 							});
+							setOnLongClickListener(v2->{
+								if(getCompoundDrawables()[2]!=null){
+									copy_to_clipboard(toStr(getText()),"");
+									moveTaskToBack(true);
+									return true;
+								}
+								return false;
+							});
+						}};
+						String totp_enc=toStr(row.get("totp"));
+						final String totp_dec=totp_enc.length()>7?crypt.dec(totp_enc,KV("m_key"),KV("m_salt"),KV("m_iv")):"";
+						AppCompatEditText card_totp=new AppCompatEditText(getContext()){{
+							setSingleLine(true);
+							setTextColor(0xFFBABABA);
+							setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+							setText(totp_dec);
+						}};
+						AppCompatButton totpb_old=new AppCompatButton(getContext()){{
+							setLayoutParams(new LinearLayout.LayoutParams(0,-2,0.25f));
+							setBackgroundColor(0xFF404040);
+							setTextColor(0xFF000000);
+						}};
+						AppCompatButton totpb_curr=new AppCompatButton(getContext()){{
+							setLayoutParams(new LinearLayout.LayoutParams(0,-2,0.5f));
+							setTextSize(48f);
+							setBackgroundColor(0xFF1F3822);
+							setTextColor(0xFFA8E0B0);
+						}};
+						AppCompatButton totpb_next=new AppCompatButton(getContext()){{
+							setLayoutParams(new LinearLayout.LayoutParams(0,-2,0.25f));
+							setBackgroundColor(0xFF404000);
+							setTextColor(0xFFFEFEBB);
+						}};
+						LinearLayout totpll=new LinearLayout(getContext()){{
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+								generateViewId();
+							setOrientation(LinearLayout.HORIZONTAL);
+							setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
+							addView(totpb_old);
+							addView(totpb_curr);
+							addView(totpb_next);
+						}};
+						Runnable totp_run=new Runnable(){@Override public void run(){
+							int ts=(int)Math.floorDiv(System.currentTimeMillis(),1000);
+							int curr=ts/30;
+							GradientDrawable track=new GradientDrawable(){{setColor(Color.TRANSPARENT);}};
+							GradientDrawable fill=new GradientDrawable(){{setColor(0x2488FF88);}};
+							LayerDrawable layer=new LayerDrawable(new Drawable[]{track, new ClipDrawable(fill,Gravity.LEFT,ClipDrawable.HORIZONTAL) });
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
+								card_totp.setBackground(layer);
+							layer.getDrawable(1).setLevel(Math.toIntExact((long)(101-ts%30*3.33)) *100);
+							String totp_old_txt=totp(totp_dec,curr-1);
+							totpb_old.setText(totp_old_txt);
+							totpb_old.setOnClickListener(v2->{ copy_to_clipboard(totp_old_txt,"✅  Copied");flash_btn(totpb_old); });
+							String totp_curr_txt=totp(totp_dec,curr);
+							totpb_curr.setText(totp_curr_txt);
+							totpb_curr.setOnClickListener(v2->{ copy_to_clipboard(totp_curr_txt,"✅  Copied");flash_btn(totpb_curr); });
+							String totp_next_txt=totp(totp_dec,curr+1);
+							totpb_next.setText(totp_next_txt);
+							totpb_next.setOnClickListener(v2->{ copy_to_clipboard(totp_next_txt,"✅  Copied");flash_btn(totpb_next); });
+							H.postDelayed(this,1000);
 						}};
 						AppCompatEditText card_hint=new AppCompatEditText(getContext()){{
 							setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
@@ -587,17 +669,15 @@ public class start extends AppCompatActivity{
 								setOnTouchListener((v,ev)->{
 									if(ev.getAction()==MotionEvent.ACTION_UP){
 										v.performClick();
-										AppCompatEditText et = (AppCompatEditText)v;
-										int offset = et.getOffsetForPosition(ev.getX(),ev.getY());
-										Layout layout = et.getLayout();
+										AppCompatEditText et=(AppCompatEditText)v;
+										int offset=et.getOffsetForPosition(ev.getX(),ev.getY());
+										Layout layout=et.getLayout();
 										if(layout==null) return false;
-										int line = layout.getLineForOffset(offset);
-										Log.e("__E","Line: "+line);
-										int l_start = layout.getLineStart(line);
-										int l_end = layout.getLineEnd(line);
-										String text = et.getText().subSequence(l_start, l_end).toString();
-										Log.e("__E","text: "+text);
-										Matcher m2 = Pattern.compile("(https?://\\S+)").matcher(text);
+										int line=layout.getLineForOffset(offset);
+										int l_start=layout.getLineStart(line);
+										int l_end=layout.getLineEnd(line);
+										String text=et.getText().subSequence(l_start, l_end).toString();
+										Matcher m2=Pattern.compile("(https?://\\S+)").matcher(text);
 										if(m2.find()){
 											Log.e("__E","url: "+m2.group(1));
 											alert("Open in browser ?",
@@ -620,6 +700,9 @@ public class start extends AppCompatActivity{
 								String pw=toStr(card_pw.getText());
 								String pw_enc=crypt.enc(pw,KV("m_key"),KV("m_salt"),KV("m_iv"));
 								cv.put("pw",pw_enc);
+								String totp=toStr(card_totp.getText());
+								String totp_enc=crypt.enc(totp,KV("m_key"),KV("m_salt"),KV("m_iv"));
+								cv.put("totp",totp_enc);
 								String hint=toStr(card_hint.getText());
 								String hint_enc=crypt.enc(hint,KV("m_key"),KV("m_salt"),KV("m_iv"));
 								cv.put("hint",hint_enc);
@@ -629,6 +712,7 @@ public class start extends AppCompatActivity{
 									root.removeView(ol_card);
 									re_draw();
 								}else toast("Error");
+								H.removeCallbacks(totp_run);
 							});
 						}};
 						LinearLayout cardll=new LinearLayout(getContext()){{
@@ -639,15 +723,19 @@ public class start extends AppCompatActivity{
 								setMargins(32,0,32,0);
 							}});
 							pop_bg_radius(this);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Title:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF9E50BB);setText("Title:"); }});
 							addView(card_title);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Password:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF9E50BB);setText("Password:"); }});
 							addView(card_pw);
-							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF000000);setText("Hint:"); }});
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF9E50BB);setText("TOTP:"); }});
+							addView(card_totp);
+							if(Pattern.matches("[0-9A-Z]{8,}",totp_dec)){
+								addView(totpll);
+								H.post(totp_run);
+							}
+							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF9E50BB);setText("Hint:"); }});
 							addView(card_hint);
-							addView(new LinearLayout(getContext()){{
-								addView(btn_ok);
-							}});
+							addView(new LinearLayout(getContext()){{ addView(btn_ok); }});
 						}};
 						ol_card.addView(cardll);
 						center_it(ol_card,cardll);
@@ -681,7 +769,6 @@ public class start extends AppCompatActivity{
 							setGravity(Gravity.CENTER_VERTICAL);
 							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
 								setTextDirection(TEXT_DIRECTION_LTR);
-							setGravity(Gravity.CENTER_VERTICAL);
 						}});
 					}});
 				}});
@@ -760,6 +847,30 @@ public class start extends AppCompatActivity{
 		}else{
 			ViewCompat.setBackground(ll,new ColorDrawable(0xFF424242));
 		}
+	}
+
+	public void flash_btn(AppCompatButton btn){
+		Drawable bg=btn.getBackground();
+		if(bg instanceof ColorDrawable){
+			int old=((ColorDrawable)bg).getColor();
+			H.postDelayed(()->{ btn.setBackgroundColor(old); },100);
+			btn.setBackgroundColor(0xFFEFEFEF);
+		}
+	}
+
+	public String totp(String str,int i){
+		try{
+			byte[] key=Base32.decode(str);
+			byte[] data=ByteBuffer.allocate(8).putLong(i).array();
+			HMac hmac=new HMac(new SHA1Digest());
+			hmac.init(new KeyParameter(key));
+			byte[] hash=new byte[hmac.getMacSize()];
+			hmac.update(data,0,data.length);
+			hmac.doFinal(hash,0);
+			int offset=hash[hash.length-1] & 0xf;
+			int binary=((hash[offset] & 0x7f)<<24) | ((hash[offset+1] & 0xff)<<16) | ((hash[offset+2] & 0xff)<<8) | (hash[offset+3] & 0xff);
+			return String.format("%06d",binary%1000000);
+		}catch(Exception e){ return ""; }
 	}
 
 }
