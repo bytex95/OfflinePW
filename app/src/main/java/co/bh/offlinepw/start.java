@@ -66,7 +66,8 @@ import java.util.regex.Pattern;
 public class start extends AppCompatActivity{
 
 	public db DB=null;
-	ViewGroup root;
+	public ViewGroup root;
+	public boolean prevent_back=false;
 	public String joke="hala-bia-inja_bia-inja__Bia-inja_Oonja-na";
 
 	@Override protected void onCreate(Bundle savedInstanceState){
@@ -78,6 +79,7 @@ public class start extends AppCompatActivity{
 		getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
 			@Override public void handleOnBackPressed(){
 				String curr=KV("path");
+				if(prevent_back) return;
 				if(curr.equals("0")){
 					alert("Exit app ?",(di,i)->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();},(di,i)->{});
 				}else{
@@ -173,6 +175,7 @@ public class start extends AppCompatActivity{
 		ol_first.addView(mkeyll);
 		center_it(ol_first,mkeyll);
 		root.addView(ol_first);
+		prevent_back=true;
 
 		if(mjoke.isEmpty()){
 			btn_add.setVisibility(View.GONE);
@@ -199,6 +202,7 @@ public class start extends AppCompatActivity{
 							KV("m_key",mkey1_str);
 							btn_add.setVisibility(View.VISIBLE);
 							root.removeView(ol_first);
+							prevent_back=false;
 							alert("Now you can create new folders and write your passwords inside them");
 						}
 					}else alert("Passphrase should be more than 30 chars");
@@ -217,6 +221,7 @@ public class start extends AppCompatActivity{
 					if(Dec.equals(joke)){
 						KV("m_key",login_str);
 						root.removeView(ol_first);
+						prevent_back=false;
 						re_draw();
 					}else alert("Passphrase is incorrect",(di,i)->{if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();},null);
 				}else alert("Passphrase should be more than 30 chars");
@@ -264,6 +269,7 @@ public class start extends AppCompatActivity{
 							int exists=toInt(DB.se1("select 1 from cat where parent="+curr+" and title='"+safe_sql(name)+"';"));
 							if(exists==0){
 								if(DB.ins("cat",new String[]{"parent",curr,"title",name})>-1){
+									prevent_back=false;
 									root.removeView(ol_isset);
 									re_draw();
 								}
@@ -280,7 +286,10 @@ public class start extends AppCompatActivity{
 				}});
 				addView(new AppCompatButton(getContext()){{
 					setText("Cancel");
-					setOnClickListener(v2->root.removeView(ol_isset));
+					setOnClickListener(v2->{
+						prevent_back=false;
+						root.removeView(ol_isset);
+					});
 				}});
 			}});
 			LinearLayout cl2=new LinearLayout(this){{
@@ -309,6 +318,7 @@ public class start extends AppCompatActivity{
 								int exists=toInt(DB.se1("select 1 from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
 								if(exists==0){
 									if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","hint",""})>-1){
+										prevent_back=false;
 										root.removeView(ol_isset);
 										re_draw();
 									}else alert("First create a folder, then create a Card inside it",(di,i)->{root.removeView(ol_isset);},null);
@@ -325,7 +335,10 @@ public class start extends AppCompatActivity{
 					}});
 					addView(new AppCompatButton(getContext()){{
 						setText("Cancel");
-						setOnClickListener(v2->root.removeView(ol_isset));
+						setOnClickListener(v2->{
+							prevent_back=false;
+							root.removeView(ol_isset);
+						});
 					}});
 				}});
 			}};
@@ -362,6 +375,7 @@ public class start extends AppCompatActivity{
 			ol_isset.addView(clr);
 			center_it(ol_isset,clr);
 			root.addView(ol_isset);
+			prevent_back=true;
 		});
 
 	}
@@ -611,6 +625,7 @@ public class start extends AppCompatActivity{
 								cv.put("hint",hint_enc);
 								String rid=toStr(row.get("rowid"));
 								if(DB.upd("pw",cv,"rowid=?",new String[]{rid})>-1){
+									prevent_back=false;
 									root.removeView(ol_card);
 									re_draw();
 								}else toast("Error");
@@ -637,6 +652,7 @@ public class start extends AppCompatActivity{
 						ol_card.addView(cardll);
 						center_it(ol_card,cardll);
 						root.addView(ol_card);
+						prevent_back=true;
 					});
 					setOnLongClickListener(v1->{
 						alert(
