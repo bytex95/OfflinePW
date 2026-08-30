@@ -9,8 +9,8 @@ android {
 		applicationId = "co.bh.offlinepw"
 		minSdk = 14
 		targetSdk = 36
-		versionCode = 11
-		versionName = "2.1"
+		versionCode = 12
+		versionName = "2.2"
 		multiDexEnabled = true
 	}
 	buildTypes {

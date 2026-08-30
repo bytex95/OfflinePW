@@ -37,7 +37,10 @@ import android.text.util.Linkify;
 import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.ActionMode;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -124,6 +127,13 @@ public class start extends AppCompatActivity{
 		AppCompatEditText inp_mkey1=new AppCompatEditText(this){{
 			setSingleLine(true);
 			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setLongClickable(false);
+			setCustomSelectionActionModeCallback(new ActionMode.Callback(){
+				public boolean onCreateActionMode(ActionMode mode, Menu menu){return false;}
+				public boolean onPrepareActionMode(ActionMode mode, Menu menu){return false;}
+				public boolean onActionItemClicked(ActionMode mode, MenuItem item){return false;}
+				public void onDestroyActionMode(ActionMode mode){}
+			});
 			setHint("Enter Passphrase");
 			setHintTextColor(0xFF889988);
 			setTextColor(0xFFCCBBBB);
@@ -131,6 +141,8 @@ public class start extends AppCompatActivity{
 		AppCompatEditText inp_mkey2=new AppCompatEditText(this){{
 			setSingleLine(true);
 			setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+			setLongClickable(false);
+			setTextIsSelectable(false);
 			setHint("Repeat same");
 			setHintTextColor(0xFF889988);
 			setTextColor(0xFFCCBBBB);
@@ -515,6 +527,8 @@ public class start extends AppCompatActivity{
 							setSingleLine(true);
 							setTextColor(0xFFBABABA);
 							setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+							setLongClickable(false);
+							setTextIsSelectable(false);
 							String txt=toStr(row.get("pw"));
 							if(txt.length()>0)
 								setText(crypt.dec(txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
