@@ -51,6 +51,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -191,6 +192,7 @@ public class start extends AppCompatActivity{
 		ol_first.addView(mkeyll);
 		center_it(ol_first,mkeyll);
 		root.addView(ol_first);
+		inp_mkey1.requestFocus();
 		prevent_back=true;
 
 		if(mjoke.isEmpty()){
@@ -460,12 +462,10 @@ public class start extends AppCompatActivity{
 			clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
 		if(clipboard!=null){
 			ClipData clip=ClipData.newPlainText("text",str);
-			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP_MR1){
+			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.N){
 				PersistableBundle extras=new PersistableBundle();
 				extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
-				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.N){
-					clip.getDescription().setExtras(extras);
-				}
+				clip.getDescription().setExtras(extras);
 			}
 			clipboard.setPrimaryClip(clip);
 			if(!toast_str.isEmpty())
@@ -587,19 +587,18 @@ public class start extends AppCompatActivity{
 										if(event.getRawX()>(this.getRight()-this.getCompoundDrawables()[2].getBounds().width())){
 											v2.performClick();
 											copy_to_clipboard(this.getText().toString(),"Copied to clipboard !");
-											return true;
+											InputMethodManager imm=(InputMethodManager)getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+											imm.hideSoftInputFromWindow(v2.getWindowToken(),0);
+											H.postDelayed(()->{ imm.hideSoftInputFromWindow(v2.getWindowToken(),0); },300);
 										}
 									}
 								}
 								return false;
 							});
 							setOnLongClickListener(v2->{
-								if(getCompoundDrawables()[2]!=null){
-									copy_to_clipboard(toStr(getText()),"");
-									moveTaskToBack(true);
-									return true;
-								}
-								return false;
+								copy_to_clipboard(toStr(getText()),"");
+								moveTaskToBack(true);
+								return true;
 							});
 						}};
 						String totp_enc=toStr(row.get("totp"));

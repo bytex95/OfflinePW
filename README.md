@@ -9,13 +9,14 @@ OfflinePW is a lightweight, ultra-secure, and privacy-focused password managemen
 ## 🧨 Features
 
 * **🪓️ 100% Offline:** The application do not use any permission!
-* **📂 Structured Organization:** Manage your credentials effortlessly with a familiar, intuitive **file-and-folder directory system**.
-* **⚡️ Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just ~4 MB**.
-* **🔪 Maximum Backward Compatibility:** Fully compatible all the way back to **Android 4.0+ (Min SDK 14)** up to the latest Android versions.
-* **🪚️ Military-Grade Encryption:** Implements **TwoFish-256** encryption algo - offering robust security that are even stronger than AES.
+* **📂 Structured Organization:** Manage your credentials similar to **file-and-folder directory system**.
+* **⌛️ OTP Generator:** Also have internal **TOTP** (Time-based One-Time Password) code generator.
+* **🪚️ Military-Grade Encryption:** Implements **TwoFish-256** encryption algo - offering robust security even stronger than AES.
 * **🔧 Zero-Knowledge Architecture:** The application **never** stores your master password or encryption key anywhere.
-* **⛏️ Heavy-Duty Key Derivation:** Uses **PBKDF2 with HMAC-SHA256 and 13,000+ iterations** to derive encryption keys, making brute-force attacks computationally unfeasible.
-* **📸 Screenshot Protection:** Built-in security layers automatically block system screenshots and video recordings inside the app to prevent shoulder-surfing.
+* **⛏️ Heavy-Duty Key Derivation:** Uses **PBKDF2 & SHA256 & 13,000+ iterations** to derive encryption keys, making brute-force attacks unfeasible.
+* **⚡️ Extremely Lite & Fast:** A clean, bloat-free UI resulting in a final production `.apk` size of **just 4 MB**.
+* **🔪 Maximum Compatibility:** Fully compatible all the way back to **Android 4.0+ (Min SDK 14)** up to the latest.
+* **📸 Screenshot Protection:** Automatically block system screenshots inside the app to prevent shoulder-surfing.
 
 ---
 
@@ -36,9 +37,9 @@ OfflinePW is built on a "**Trust No One**" model. Your master password is the so
 
 ## 📸 Screenshots
 
-|                         Folder Management                         |                        Secure Entry View                         |
-|:-----------------------------------------------------------------:|:----------------------------------------------------------------:|
-| ![screenshot_3](README.src/OfflinePW_3.png){width=420 height=788} | ![screenshot_4](README.src/OfflinePW_4.png){width=420 height=788} |
+|                         Folder Management                         |                         Secure Entry View                         |
+|:-----------------------------------------------------------------:|:-----------------------------------------------------------------:|
+| ![screenshot_3](README.src/OfflinePW_3.png){width=420 height=788} | ![screenshot_4](README.src/OfflinePW_5.png){width=420 height=788} |
 
 ---
 
@@ -48,4 +49,8 @@ OfflinePW is built on a "**Trust No One**" model. Your master password is the so
 * **Minimum SDK:** 14 (Android 4.0)
 * **Target SDK:** 36 (Android 16)
 * **Encryption Core:** TwoFish-256
+
+---
+
+<video src="README.src/OfflinePW.m4v" autoplay muted loop playsinline></video>
 
