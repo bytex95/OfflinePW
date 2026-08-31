@@ -14,12 +14,12 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.ClipDrawable;
@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PersistableBundle;
 import android.text.InputType;
 import android.text.Layout;
 import android.text.Spannable;
@@ -459,6 +460,13 @@ public class start extends AppCompatActivity{
 			clipboard=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
 		if(clipboard!=null){
 			ClipData clip=ClipData.newPlainText("text",str);
+			if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP_MR1){
+				PersistableBundle extras=new PersistableBundle();
+				extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
+				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.N){
+					clip.getDescription().setExtras(extras);
+				}
+			}
 			clipboard.setPrimaryClip(clip);
 			if(!toast_str.isEmpty())
 				Toast.makeText(start.this,toast_str,Toast.LENGTH_SHORT).show();
