@@ -833,6 +833,14 @@ public class start extends AppCompatActivity{
 				KV("path",toStr(row.get("id")));
 				re_draw();
 			});
+			if(toStr(row.get("id")).equals("0")){
+				setOnLongClickListener(v1->{
+					try{
+						startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("tg://resolve?domain=cy"+"ru5x")));
+					}catch(Exception ignored){}
+					return false;
+				});
+			}
 		}};
 	}
 
