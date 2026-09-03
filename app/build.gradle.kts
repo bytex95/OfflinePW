@@ -9,8 +9,8 @@ android {
 		applicationId = "co.bh.offlinepw"
 		minSdk = 14
 		targetSdk = 36
-		versionCode = 17
-		versionName = "3.3"
+		versionCode = 18
+		versionName = "4.0"
 		multiDexEnabled = true
 	}
 	buildTypes {
@@ -25,6 +25,9 @@ android {
 					output.outputFileName = "OfflinePW_${variant.versionName}.apk"
 				}
 			}
+		}
+		debug {
+			applicationIdSuffix = ".sexy"
 		}
 	}
 	compileOptions {

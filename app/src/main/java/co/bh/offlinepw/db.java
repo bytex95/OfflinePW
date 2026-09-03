@@ -21,7 +21,7 @@ public class db extends SQLiteOpenHelper{
 	}};
 
 	public db(Context cxt){
-		super(cxt,"db1.db",null,3);
+		super(cxt,"db1.db",null,4);
 		Log.e("E","create class");
 		try{
 			db1 = this.getWritableDatabase();
@@ -34,24 +34,28 @@ public class db extends SQLiteOpenHelper{
 	@Override public void onConfigure(SQLiteDatabase db){
 		super.onConfigure(db);
 		Log.e("E","foreign_keys");
-		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)
+		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
 			db.setForeignKeyConstraintsEnabled(true);
+			db.disableWriteAheadLogging();
+		}
 	}
 
 	@Override public void onOpen(SQLiteDatabase db){
 		super.onOpen(db);
 		if(Build.VERSION.SDK_INT<Build.VERSION_CODES.JELLY_BEAN)// backward compatibility
-			if(!db.isReadOnly())
-				db.execSQL("PRAGMA foreign_keys = ON;");
+			if(!db.isReadOnly()){
+				db.execSQL("PRAGMA foreign_keys=ON;");
+				db.execSQL("PRAGMA journal_mode=DELETE;");
+			}
 	}
 
 	@Override public void onCreate(SQLiteDatabase db){
 		Log.e("E","db@onCreate start");
 		try{
-			//db.execSQL("PRAGMA foreign_keys = ON;");
+			//db.execSQL("PRAGMA foreign_keys=ON;");
 			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL UNIQUE, `v` TEXT NOT NULL );");
 			db.execSQL("CREATE TABLE `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
-			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) );");
+			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) ON DELETE CASCADE);");
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
 			db.execSQL("INSERT INTO kv(k,v) VALUES('ready','10');");
 		}catch(Exception e){e.printStackTrace();}
@@ -60,8 +64,22 @@ public class db extends SQLiteOpenHelper{
 
 	@Override public void onUpgrade(SQLiteDatabase db,int Old,int New){
 		Log.e("E","db@onUpgrade");
-		if(Old==2&&New==3){
+		if(Old<3){
 			db.execSQL("ALTER TABLE `pw` ADD COLUMN `totp` TEXT NOT NULL DEFAULT '';");
+		}
+		if(Old<4){
+			db.execSQL("PRAGMA foreign_keys=OFF;");
+			db.beginTransaction();
+			try{
+				db.execSQL("ALTER TABLE `pw` RENAME TO `pw_old`;");
+				db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) ON DELETE CASCADE);");
+				db.execSQL("INSERT INTO `pw` SELECT * FROM `pw_old`;");
+				db.execSQL("DROP TABLE `pw_old`;");
+				db.setTransactionSuccessful();
+			}finally{
+				db.endTransaction();
+				db.execSQL("PRAGMA foreign_keys=ON;");
+			}
 		}
 		onCreate(db);
 	}

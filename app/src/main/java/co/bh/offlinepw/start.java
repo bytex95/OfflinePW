@@ -1,6 +1,8 @@
 package co.bh.offlinepw;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -11,6 +13,7 @@ import androidx.cardview.widget.CardView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.view.ViewCompat;
 
 import android.content.ClipData;
@@ -21,6 +24,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.ColorDrawable;
@@ -51,7 +55,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -67,11 +70,21 @@ import org.bouncycastle.crypto.macs.HMac;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.util.encoders.Base32;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.security.SecureRandom;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -138,7 +151,7 @@ public class start extends AppCompatActivity{
 
 		ConstraintLayout ol_first=new ConstraintLayout(this){{
 			setId(ViewCompat.generateViewId());
-			setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
+			setLayoutParams(new LayoutParams(-1,-1));
 			setPadding(32,32,32,32);
 			setBackgroundColor(0xFF000000);
 			setClickable(true);
@@ -173,7 +186,7 @@ public class start extends AppCompatActivity{
 			setId(ViewCompat.generateViewId());
 			setOrientation(LinearLayout.VERTICAL);
 			setPadding(32,32,32,32);
-			setLayoutParams(new LinearLayout.LayoutParams(-1,-2){{
+			setLayoutParams(new LayoutParams(-1,-2){{
 				setMargins(32,0,32,0);
 			}});
 			pop_bg_radius(this);
@@ -250,7 +263,7 @@ public class start extends AppCompatActivity{
 		btn_add.setOnClickListener(v1->{
 			ConstraintLayout ol_isset=new ConstraintLayout(this){{
 				setId(ViewCompat.generateViewId());
-				setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
+				setLayoutParams(new LayoutParams(-1,-1));
 				setBackgroundColor(0xDD000000);
 				setClickable(true);
 			}};
@@ -258,7 +271,7 @@ public class start extends AppCompatActivity{
 				setId(ViewCompat.generateViewId());
 				setOrientation(LinearLayout.VERTICAL);
 				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+				setLayoutParams(new LayoutParams(-2,-2){{
 					setMargins(16,16,16,16);
 				}});
 				pop_bg_radius(this);
@@ -314,7 +327,7 @@ public class start extends AppCompatActivity{
 				setId(ViewCompat.generateViewId());
 				setOrientation(LinearLayout.VERTICAL);
 				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+				setLayoutParams(new LayoutParams(-2,-2){{
 					setMargins(16,16,16,16);
 				}});
 				pop_bg_radius(this);
@@ -363,17 +376,19 @@ public class start extends AppCompatActivity{
 			LinearLayout clr=new LinearLayout(this){{
 				setId(ViewCompat.generateViewId());
 				setPadding(32,32,32,32);
-				setLayoutParams(new LinearLayout.LayoutParams(-2,-2){{
+				setLayoutParams(new LayoutParams(-2,-2){{
 					setMargins(16,16,16,16);
 				}});
+				if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+					setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 				pop_bg_radius(this);
 				addView(new AppCompatTextView(getContext()){{
 					setText("Create a");
-					setTextColor(0xFF808080);
+					setTextColor(0xFF606060);
 				}});
 				addView(new AppCompatRadioButton(getContext()){{
 					setText("Folder");
-					setTextColor(0xFFABABAB);
+					setTextColor(0xFFBBBBBB);
 					setOnClickListener(v2->{
 						ol_isset.removeAllViews();
 						ol_isset.addView(cl1);
@@ -382,7 +397,7 @@ public class start extends AppCompatActivity{
 				}});
 				addView(new AppCompatRadioButton(getContext()){{
 					setText("Card");
-					setTextColor(0xFFABABAB);
+					setTextColor(0xFFBBBBBB);
 					setOnClickListener(v2->{
 						ol_isset.removeAllViews();
 						ol_isset.addView(cl2);
@@ -396,6 +411,65 @@ public class start extends AppCompatActivity{
 			prevent_back=true;
 		});
 
+		ActivityResultLauncher<String[]> picker;
+		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.KITKAT){
+			picker=registerForActivityResult(
+				new ActivityResultContracts.OpenDocument(),uri->{
+					if(uri==null){ toast("Cancelled  :(");return; }
+					try(InputStream in=getContentResolver().openInputStream(uri)){
+						File db=getDatabasePath("db1.db");
+						SQLiteDatabase.deleteDatabase(db);
+						//new File(db.getPath()+"-journal").delete();
+						//new File(db.getPath()+"-wal").delete();
+						//new File(db.getPath()+"-shm").delete();
+						try(OutputStream out=new FileOutputStream(db)){
+							int n;byte[] buf=new byte[8192];
+							while((n=in.read(buf))>0) out.write(buf,0,n);
+						}
+						alert("Database Restored Successfully",(di,i)->{
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();
+						});
+					}catch(IOException e){ toast("Restore failed !"); }
+				}
+			);
+		}else picker=null;
+		btn_add.setOnLongClickListener(v1->{
+			DB.db1.close();
+			DB.close();
+			new MaterialAlertDialogBuilder(start.this){{
+				setCancelable(false);
+				setIcon(android.R.drawable.ic_dialog_info);
+				setTitle("Do you want to backup whole database ?");
+				setNegativeButton("Backup",(di,i)->{
+					boolean ok=true;
+					try{
+						File db=getContext().getDatabasePath("db1.db");
+						File exportDir=new File(getContext().getFilesDir(),"exports");
+						if(!exportDir.exists()) exportDir.mkdirs();
+						String fn=new SimpleDateFormat("yyMMdd_HHmmss",Locale.getDefault()).format(new Date()) + ".db";
+						File exportFile=new File(exportDir,fn);
+						try(FileChannel src=new FileInputStream(db).getChannel();
+							FileChannel dst=new FileOutputStream(exportFile).getChannel() ){
+							dst.transferFrom(src,0,src.size());
+						}
+						Uri cUri=FileProvider.getUriForFile(getContext(),getContext().getPackageName()+".fileprovider",exportFile);
+						Intent shareIntent=new Intent(Intent.ACTION_SEND);
+						shareIntent.setType("application/octet-stream");
+						shareIntent.putExtra(Intent.EXTRA_STREAM,cUri);
+						shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+						getContext().startActivity(Intent.createChooser(shareIntent,"Export"));
+					}catch(Exception e){ok=false;}
+					if(ok){
+						alert("Database file saved successfully",(di2,i2)->{
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN)finishAffinity();finish();
+						});
+					}
+				});
+				if(picker!=null)
+					setPositiveButton("Restore",(di,i)-> picker.launch(new String[]{"*/*"}) );
+			}}.show();
+			return false;
+		});
 	}
 
 	public Drawable selectableItemBg(Context cx){
@@ -474,6 +548,14 @@ public class start extends AppCompatActivity{
 	}
 
 	public void alert(String txt){ alert(txt,null,null); }
+	public void alert(String txt,DialogInterface.OnClickListener ok){
+		new MaterialAlertDialogBuilder(start.this){{
+			setCancelable(false);
+			setIcon(android.R.drawable.ic_dialog_alert);
+			setMessage(txt);
+			setPositiveButton("OK",ok);
+		}}.show();
+	}
 	public void alert(String txt,DialogInterface.OnClickListener ok,DialogInterface.OnClickListener cl){
 		MaterialAlertDialogBuilder ad=new MaterialAlertDialogBuilder(start.this){{
 			setCancelable(false);
@@ -562,6 +644,8 @@ public class start extends AppCompatActivity{
 							setId(ViewCompat.generateViewId());
 							setLayoutParams(new ConstraintLayout.LayoutParams(-1,-1));
 							setPadding(16,16,16,16);
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+								setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 							setBackgroundColor(0xDD000000);
 							setClickable(true);
 						}};
@@ -585,20 +669,13 @@ public class start extends AppCompatActivity{
 								if(event.getAction()==MotionEvent.ACTION_UP){
 									if(this.getCompoundDrawables()[2]!=null){// 0:left 1:top 2:right 3:bottom
 										if(event.getRawX()>(this.getRight()-this.getCompoundDrawables()[2].getBounds().width())){
-											v2.performClick();
 											copy_to_clipboard(this.getText().toString(),"Copied to clipboard !");
-											InputMethodManager imm=(InputMethodManager)getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
-											imm.hideSoftInputFromWindow(v2.getWindowToken(),0);
-											H.postDelayed(()->{ imm.hideSoftInputFromWindow(v2.getWindowToken(),0); },300);
+											v2.performClick();
+											return true;
 										}
 									}
 								}
 								return false;
-							});
-							setOnLongClickListener(v2->{
-								copy_to_clipboard(toStr(getText()),"");
-								moveTaskToBack(true);
-								return true;
 							});
 						}};
 						String totp_enc=toStr(row.get("totp"));
@@ -691,6 +768,7 @@ public class start extends AppCompatActivity{
 												(di,i)->{getContext().startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(m2.group(1))));},
 												(di,i)->{}
 											);
+											return true;
 										}
 									}
 									return false;
@@ -729,6 +807,8 @@ public class start extends AppCompatActivity{
 							setLayoutParams(new LinearLayout.LayoutParams(-1,-2){{
 								setMargins(32,0,32,0);
 							}});
+							if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN_MR1)
+								setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 							pop_bg_radius(this);
 							addView(new AppCompatTextView(getContext()){{ setTextColor(0xFF9E50BB);setText("Title:"); }});
 							addView(card_title);
@@ -802,7 +882,9 @@ public class start extends AppCompatActivity{
 					toast("CTE query fail @"+Build.VERSION.SDK_INT);
 			}else{// old devices not supports SQLite CTE recursive query
 				String current=curr;
+				int recursive=32;
 				while(!current.equals("0")){
+					if(--recursive<0) break;
 					HashMap<String,String> row=DB.se1row("SELECT id,parent,title FROM cat WHERE id="+current+";");
 					if(!row.isEmpty()){
 						current=row.get("parent");
