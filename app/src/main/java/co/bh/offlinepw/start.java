@@ -215,9 +215,9 @@ public class start extends AppCompatActivity{
 		if(h_title!=null){ h_title.setText("OfflinePW"); h_title.setTextColor(C_TEXT); }
 		AppCompatTextView h_sub=findViewById(R.id.header_sub);
 		if(h_sub!=null){ h_sub.setText(t("Password vault","گاوصندوق رمزهای عبور")); h_sub.setTextColor(C_MUTED); }
-		AppCompatTextView logo=findViewById(R.id.logo);
+		AppCompatImageView logo=findViewById(R.id.logo);
 		if(logo!=null){
-			logo.setTextColor(C_ON_ACCENT);
+			logo.setColorFilter(C_ON_ACCENT,PorterDuff.Mode.SRC_IN);
 			ViewCompat.setBackground(logo,rounded(C_ACCENT,0,12));
 		}
 		AppCompatButton btn_settings=findViewById(R.id.btn_settings);
@@ -250,7 +250,7 @@ public class start extends AppCompatActivity{
 
 	public void openSettings(){
 		ConstraintLayout ol=overlay();
-		ol.setBackgroundColor(dark_theme?0xE6000000:0xE6F4F5F7);
+		ol.setBackgroundColor(C_BG);
 		LinearLayout sheet=new LinearLayout(this);
 		sheet.setId(ViewCompat.generateViewId());
 		sheet.setOrientation(LinearLayout.VERTICAL);
@@ -484,7 +484,7 @@ public class start extends AppCompatActivity{
 
 		btn_add.setOnClickListener(v1->{
 			ConstraintLayout ol_isset=overlay();
-			ol_isset.setBackgroundColor(dark_theme?0xE6000000:0xE6F4F5F7);
+			ol_isset.setBackgroundColor(C_BG);
 
 			LinearLayout sheet=new LinearLayout(this);
 			sheet.setId(ViewCompat.generateViewId());
@@ -923,7 +923,7 @@ public class start extends AppCompatActivity{
 
 	public void openCard(HashMap<String,String> row){
 		ConstraintLayout ol_card=overlay();
-		ol_card.setBackgroundColor(dark_theme?0xE6000000:0xE6F4F5F7);
+		ol_card.setBackgroundColor(C_BG);
 
 		ScrollView scroll=new ScrollView(this);
 		scroll.setId(ViewCompat.generateViewId());
@@ -1179,6 +1179,18 @@ public class start extends AppCompatActivity{
 			H.removeCallbacks(totp_run);
 		});
 		cardll.addView(btn_ok);
+		AppCompatButton btn_exit=primaryBtn(t("Exit","خروج"));
+		btn_exit.setTextColor(C_TEXT);
+		ViewCompat.setBackground(btn_exit,rounded(C_SURFACE,C_BORDER,12));
+		LinearLayout.LayoutParams ex_lp=new LinearLayout.LayoutParams(-1,-2);
+		ex_lp.setMargins(0,dp(11),0,0);
+		btn_exit.setLayoutParams(ex_lp);
+		btn_exit.setOnClickListener(v2->{
+			H.removeCallbacks(totp_run);
+			prevent_back=false;
+			root.removeView(ol_card);
+		});
+		cardll.addView(btn_exit);
 
 		scroll.addView(cardll);
 		ol_card.addView(scroll);
