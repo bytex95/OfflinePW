@@ -1,13 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
 	<style name="Base.Theme.OfflinePW" parent="Theme.Material3.Dark.NoActionBar">
-		<item name="colorPrimary">#16A34A</item>
-		<item name="colorOnPrimary">#FFFFFF</item>
-		<item name="colorSurface">#0E2016</item>
-		<item name="colorOnSurface">#E6EDF3</item>
-		<item name="android:windowBackground">#07130C</item>
-		<item name="android:statusBarColor">#07130C</item>
-		<item name="android:navigationBarColor">#07130C</item>
+		<item name="colorPrimary">#FFFFFF</item>
+		<item name="colorOnPrimary">#000000</item>
+		<item name="colorSurface">#0D0D0D</item>
+		<item name="colorOnSurface">#FAFAFA</item>
+		<item name="android:windowBackground">#000000</item>
+		<item name="android:statusBarColor">#000000</item>
+		<item name="android:navigationBarColor">#000000</item>
 	</style>
 
 	<style name="Theme.OfflinePW" parent="Base.Theme.OfflinePW" />
