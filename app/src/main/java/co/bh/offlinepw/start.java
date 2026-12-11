@@ -305,7 +305,6 @@ public class start extends AppCompatActivity{
 		setContentView(R.layout.start);
 		loadPrefs();
 		setupHeader();
-		getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,WindowManager.LayoutParams.FLAG_SECURE);
 		root=findViewById(android.R.id.content);
 
 		getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
