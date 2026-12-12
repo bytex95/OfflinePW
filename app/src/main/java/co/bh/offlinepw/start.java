@@ -302,6 +302,7 @@ public class start extends AppCompatActivity{
 	@Override protected void onCreate(Bundle savedInstanceState){
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,WindowManager.LayoutParams.FLAG_SECURE);
 		loadPrefs();
 		setupHeader();
 		root=findViewById(android.R.id.content);
