@@ -559,7 +559,7 @@ public class start extends AppCompatActivity{
 					}else{
 						int exists=toInt(DB.se1("select 1 from pw where cat="+curr+" and title='"+safe_sql(name)+"';"));
 						if(exists==0){
-							if(DB.ins("pw",new String[]{"cat",curr,"title",name,"pw","","totp","","hint",""})>-1){
+							if(DB.ins("pw",new String[]{"cat",curr,"title",name,"user","","pw","","totp","","hint",""})>-1){
 								prevent_back=false;
 								root.removeView(ol_isset);
 								re_draw();
@@ -811,7 +811,7 @@ public class start extends AppCompatActivity{
 			}
 		}
 
-		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,title,pw,totp,hint from pw where cat="+curr+";");
+		ArrayList<HashMap<String,String>> cards=DB.selrow("select rowid,title,user,pw,totp,hint from pw where cat="+curr+";");
 		if(!cards.isEmpty()){
 			have_any_record=true;
 			for(HashMap<String,String> row:cards){
@@ -972,6 +972,25 @@ public class start extends AppCompatActivity{
 		stylePlainInput(card_title);
 		title_card.addView(card_title);
 		cardll.addView(title_card);
+
+		// نام کاربری یا ایمیل
+		LinearLayout user_card=fieldCard(t("Username","نام کاربری"));
+		AppCompatEditText card_user=new AppCompatEditText(this);
+		card_user.setSingleLine(true);
+		card_user.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+		card_user.setHint(t("Email or username","ایمیل یا نام کاربری"));
+		String user_txt=toStr(row.get("user"));
+		if(user_txt.length()>0)
+			card_user.setText(crypt.dec(user_txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
+		stylePlainInput(card_user);
+		user_card.addView(card_user);
+		LinearLayout user_actions=new LinearLayout(this);
+		user_actions.setOrientation(LinearLayout.HORIZONTAL);
+		AppCompatButton btn_copy_user=textAction(t("Copy","کپی"));
+		btn_copy_user.setOnClickListener(v2->copy_to_clipboard(card_user.getText().toString(),t("Copied","کپی شد")));
+		user_actions.addView(btn_copy_user);
+		user_card.addView(user_actions);
+		cardll.addView(user_card);
 
 		// رمز عبور با نمایش، کپی و نوار قدرت
 		LinearLayout pw_card=fieldCard(t("Password","رمز عبور"));
@@ -1164,6 +1183,8 @@ public class start extends AppCompatActivity{
 			ContentValues cv=new ContentValues();
 			String title=toStr(card_title.getText());
 			cv.put("title",title);
+			String user=toStr(card_user.getText());
+			cv.put("user",crypt.enc(user,KV("m_key"),KV("m_salt"),KV("m_iv")));
 			String pw=toStr(card_pw.getText());
 			cv.put("pw",crypt.enc(pw,KV("m_key"),KV("m_salt"),KV("m_iv")));
 			String totp=toStr(card_totp.getText());
