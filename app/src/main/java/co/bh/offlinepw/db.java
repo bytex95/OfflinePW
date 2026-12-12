@@ -21,7 +21,7 @@ public class db extends SQLiteOpenHelper{
 	}};
 
 	public db(Context cxt){
-		super(cxt,"db1.db",null,4);
+		super(cxt,"db1.db",null,5);
 		Log.e("E","create class");
 		try{
 			db1 = this.getWritableDatabase();
@@ -55,7 +55,7 @@ public class db extends SQLiteOpenHelper{
 			//db.execSQL("PRAGMA foreign_keys=ON;");
 			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL UNIQUE, `v` TEXT NOT NULL );");
 			db.execSQL("CREATE TABLE `cat`( `id` INTEGER PRIMARY KEY AUTOINCREMENT, `parent` INTEGER NOT NULL DEFAULT 0, `title` TEXT NOT NULL );");
-			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) ON DELETE CASCADE);");
+			db.execSQL("CREATE TABLE `pw`( `cat` INTEGER, `title` TEXT NOT NULL, `user` TEXT NOT NULL DEFAULT '', `pw` TEXT NOT NULL, `totp` TEXT NOT NULL, `hint` TEXT NOT NULL, FOREIGN KEY(cat) REFERENCES cat(id) ON DELETE CASCADE);");
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
 			db.execSQL("INSERT INTO kv(k,v) VALUES('ready','10');");
 		}catch(Exception e){e.printStackTrace();}
@@ -80,6 +80,9 @@ public class db extends SQLiteOpenHelper{
 				db.endTransaction();
 				db.execSQL("PRAGMA foreign_keys=ON;");
 			}
+		}
+		if(Old<5){
+			try{ db.execSQL("ALTER TABLE `pw` ADD COLUMN `user` TEXT NOT NULL DEFAULT '';"); }catch(Exception ignored){}
 		}
 		onCreate(db);
 	}
