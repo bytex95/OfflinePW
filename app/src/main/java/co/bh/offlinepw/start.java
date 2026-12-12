@@ -48,7 +48,6 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.URLSpan;
 import android.text.util.Linkify;
 import android.util.Base64;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.ActionMode;
 import android.view.Gravity;
@@ -337,8 +336,7 @@ public class start extends AppCompatActivity{
 						KV("ready","6");
 					}
 					if(!k.isEmpty())
-						if(!KV(k,v))
-							Log.e("E","Error while set mem["+k+"]");
+						KV(k,v);
 				}while(keys.moveToNext());
 				keys.close();
 			}else KV("ready","4");
