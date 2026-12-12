@@ -6,7 +6,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Build;
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,18 +21,14 @@ public class db extends SQLiteOpenHelper{
 
 	public db(Context cxt){
 		super(cxt,"db1.db",null,5);
-		Log.e("E","create class");
 		try{
 			db1 = this.getWritableDatabase();
-			Log.e("E","getWritableDatabase");
 			mem.put("ready","2");
-			Log.e("E","ready=2");
-		}catch(Exception e){ Log.e("E","ready=1");mem.put("ready","1"); }
+		}catch(Exception e){ mem.put("ready","1"); }
 	}
 
 	@Override public void onConfigure(SQLiteDatabase db){
 		super.onConfigure(db);
-		Log.e("E","foreign_keys");
 		if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.JELLY_BEAN){
 			db.setForeignKeyConstraintsEnabled(true);
 			db.disableWriteAheadLogging();
@@ -50,7 +45,6 @@ public class db extends SQLiteOpenHelper{
 	}
 
 	@Override public void onCreate(SQLiteDatabase db){
-		Log.e("E","db@onCreate start");
 		try{
 			//db.execSQL("PRAGMA foreign_keys=ON;");
 			db.execSQL("CREATE TABLE `kv`( `k` TEXT NOT NULL UNIQUE, `v` TEXT NOT NULL );");
@@ -59,11 +53,9 @@ public class db extends SQLiteOpenHelper{
 			db.execSQL("CREATE INDEX i_kv__k ON kv(k);");
 			db.execSQL("INSERT INTO kv(k,v) VALUES('ready','10');");
 		}catch(Exception e){e.printStackTrace();}
-		Log.e("E","db@onCreate end");
 	}
 
 	@Override public void onUpgrade(SQLiteDatabase db,int Old,int New){
-		Log.e("E","db@onUpgrade");
 		if(Old<3){
 			db.execSQL("ALTER TABLE `pw` ADD COLUMN `totp` TEXT NOT NULL DEFAULT '';");
 		}
