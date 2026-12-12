@@ -981,13 +981,15 @@ public class start extends AppCompatActivity{
 		if(user_txt.length()>0)
 			card_user.setText(crypt.dec(user_txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
 		stylePlainInput(card_user);
-		user_card.addView(card_user);
-		LinearLayout user_actions=new LinearLayout(this);
-		user_actions.setOrientation(LinearLayout.HORIZONTAL);
+		LinearLayout user_row=new LinearLayout(this);
+		user_row.setOrientation(LinearLayout.HORIZONTAL);
+		user_row.setGravity(Gravity.CENTER_VERTICAL);
+		card_user.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
+		user_row.addView(card_user);
 		AppCompatButton btn_copy_user=textAction(t("Copy","کپی"));
 		btn_copy_user.setOnClickListener(v2->copy_to_clipboard(card_user.getText().toString(),t("Copied","کپی شد")));
-		user_actions.addView(btn_copy_user);
-		user_card.addView(user_actions);
+		user_row.addView(btn_copy_user);
+		user_card.addView(user_row);
 		cardll.addView(user_card);
 
 		// رمز عبور با نمایش، کپی و نوار قدرت
@@ -1001,7 +1003,12 @@ public class start extends AppCompatActivity{
 		if(pw_txt.length()>0)
 			card_pw.setText(crypt.dec(pw_txt,KV("m_key"),KV("m_salt"),KV("m_iv")));
 		stylePlainInput(card_pw);
-		pw_card.addView(card_pw);
+		LinearLayout pw_row=new LinearLayout(this);
+		pw_row.setOrientation(LinearLayout.HORIZONTAL);
+		pw_row.setGravity(Gravity.CENTER_VERTICAL);
+		card_pw.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
+		pw_row.addView(card_pw);
+		pw_card.addView(pw_row);
 
 		LinearLayout strength=new LinearLayout(this);
 		strength.setOrientation(LinearLayout.HORIZONTAL);
@@ -1038,8 +1045,6 @@ public class start extends AppCompatActivity{
 		});
 		pw_card.addView(strength);
 
-		LinearLayout pw_actions=new LinearLayout(this);
-		pw_actions.setOrientation(LinearLayout.HORIZONTAL);
 		final boolean[] pw_shown={false};
 		AppCompatButton btn_show=textAction(t("Show","نمایش"));
 		btn_show.setOnClickListener(v2->{
@@ -1053,9 +1058,8 @@ public class start extends AppCompatActivity{
 		});
 		AppCompatButton btn_copy_pw=textAction(t("Copy","کپی"));
 		btn_copy_pw.setOnClickListener(v2->copy_to_clipboard(card_pw.getText().toString(),t("Copied","کپی شد")));
-		pw_actions.addView(btn_copy_pw);
-		pw_actions.addView(btn_show);
-		pw_card.addView(pw_actions);
+		pw_row.addView(btn_copy_pw);
+		pw_row.addView(btn_show);
 		cardll.addView(pw_card);
 
 		// کد دومرحله‌ای
@@ -1118,18 +1122,24 @@ public class start extends AppCompatActivity{
 			totpb_next.setOnClickListener(v2->copy_to_clipboard(totp_next_txt,t("Copied","کپی شد")));
 			H.postDelayed(this,1000);
 		}};
-		if(Pattern.matches("[0-9A-Z]{8,}",totp_dec)){
-			totp_card.addView(code_row);
-			totp_card.addView(prev_next);
-			H.post(totp_run);
-		}
 		AppCompatEditText card_totp=new AppCompatEditText(this);
 		card_totp.setSingleLine(true);
 		card_totp.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		card_totp.setHint(t("TOTP secret key","کلید کد دومرحله‌ای"));
 		card_totp.setText(totp_dec);
 		stylePlainInput(card_totp);
-		totp_card.addView(card_totp);
+		card_totp.setTextSize(13);
+		if(Pattern.matches("[0-9A-Z]{8,}",totp_dec)){
+			totp_card.addView(code_row);
+			card_totp.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
+			card_totp.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+			prev_next.setGravity(Gravity.CENTER_VERTICAL);
+			prev_next.addView(card_totp);
+			totp_card.addView(prev_next);
+			H.post(totp_run);
+		}else{
+			totp_card.addView(card_totp);
+		}
 		cardll.addView(totp_card);
 
 		// یادداشت
@@ -1137,8 +1147,8 @@ public class start extends AppCompatActivity{
 		AppCompatEditText card_hint=new AppCompatEditText(this);
 		card_hint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		card_hint.setGravity(Gravity.TOP|Gravity.START);
-		card_hint.setLines(6);
-		card_hint.setMinLines(4);
+		card_hint.setLines(4);
+		card_hint.setMinLines(3);
 		card_hint.setMaxLines(14);
 		card_hint.setVerticalScrollBarEnabled(true);
 		stylePlainInput(card_hint);
