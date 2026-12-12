@@ -52,5 +52,4 @@ OfflinePW is built on a "**Trust No One**" model. Your master password is the so
 
 ---
 
-<video src="README.src/OfflinePW.m4v" autoplay muted loop playsinline></video>
 
